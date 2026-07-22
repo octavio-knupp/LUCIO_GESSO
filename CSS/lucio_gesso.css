@@ -1,0 +1,916 @@
+/* =========================
+   RESET
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f7f7f5;
+    color: #242424;
+    line-height: 1.6;
+}
+
+
+/* =========================
+   VARIÁVEIS
+========================= */
+
+:root {
+    --branco: #ffffff;
+    --fundo: #f7f7f5;
+    --cinza-claro: #eeeeeb;
+    --cinza: #777777;
+    --grafite: #222222;
+    --preto: #111111;
+    --dourado: #b79b67;
+    --dourado-hover: #9e814d;
+
+    --sombra:
+        0 15px 40px rgba(0, 0, 0, 0.08);
+
+    --transicao: 0.3s ease;
+}
+
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    background: rgba(255, 255, 255, 0.94);
+
+    backdrop-filter: blur(12px);
+
+    border-bottom: 1px solid #e8e8e5;
+}
+
+header .container {
+    min-height: 80px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 40px;
+}
+
+
+/* =========================
+   LOGO
+========================= */
+
+.logo img {
+    width: 170px;
+    height: auto;
+    display: block;
+}
+
+
+/* =========================
+   MENU
+========================= */
+
+nav ul {
+    list-style: none;
+
+    display: flex;
+    align-items: center;
+
+    gap: 32px;
+}
+
+nav a {
+    position: relative;
+
+    color: var(--grafite);
+
+    text-decoration: none;
+
+    font-size: 15px;
+    font-weight: 500;
+
+    transition: var(--transicao);
+}
+
+nav a::after {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    bottom: -8px;
+
+    width: 0;
+    height: 2px;
+
+    background: var(--dourado);
+
+    transition: var(--transicao);
+}
+
+nav a:hover {
+    color: var(--dourado-hover);
+}
+
+nav a:hover::after {
+    width: 100%;
+}
+
+
+/* =========================
+   BOTÕES
+========================= */
+
+.btn-header,
+.btn-principal {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    padding: 13px 24px;
+
+    border-radius: 5px;
+
+    background: var(--grafite);
+
+    color: var(--branco);
+
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: var(--transicao);
+}
+
+.btn-header:hover,
+.btn-principal:hover {
+    background: var(--dourado);
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 20px
+        rgba(183, 155, 103, 0.25);
+}
+
+.btn-principal i {
+    font-size: 17px;
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+#inicio {
+    min-height: 680px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 80px 0;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(247, 247, 245, 1) 0%,
+            rgba(247, 247, 245, 0.94) 45%,
+            rgba(247, 247, 245, 0.2) 100%
+        );
+}
+
+#inicio .container {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    align-items: center;
+
+    gap: 70px;
+}
+
+
+/* =========================
+   TEXTO HERO
+========================= */
+
+.hero-texto {
+    max-width: 560px;
+}
+
+.hero-texto h1 {
+    margin-bottom: 24px;
+
+    color: var(--preto);
+
+    font-size: clamp(42px, 5vw, 68px);
+
+    line-height: 1.08;
+
+    font-weight: 700;
+
+    letter-spacing: -2px;
+}
+
+.hero-texto h1::after {
+    content: "";
+
+    display: block;
+
+    width: 70px;
+    height: 4px;
+
+    margin-top: 25px;
+
+    background: var(--dourado);
+}
+
+.hero-texto p {
+    max-width: 480px;
+
+    margin-bottom: 35px;
+
+    color: var(--cinza);
+
+    font-size: 18px;
+}
+
+
+/* =========================
+   IMAGEM HERO
+========================= */
+
+.hero-imagem {
+    position: relative;
+}
+
+.hero-imagem::before {
+    content: "";
+
+    position: absolute;
+
+    top: 25px;
+    right: -20px;
+
+    width: 100%;
+    height: 100%;
+
+    border: 2px solid var(--dourado);
+
+    border-radius: 8px;
+
+    z-index: 0;
+}
+
+.hero-imagem img {
+    position: relative;
+
+    z-index: 1;
+
+    width: 100%;
+    height: 460px;
+
+    object-fit: cover;
+
+    border-radius: 8px;
+
+    box-shadow: var(--sombra);
+}
+
+
+/* =========================
+   SEÇÕES
+========================= */
+
+section {
+    padding: 100px 0;
+}
+
+section h2 {
+    margin-bottom: 50px;
+
+    color: var(--preto);
+
+    font-size: 38px;
+
+    text-align: center;
+
+    letter-spacing: -1px;
+}
+
+section h2::after {
+    content: "";
+
+    display: block;
+
+    width: 50px;
+    height: 3px;
+
+    margin: 15px auto 0;
+
+    background: var(--dourado);
+}
+
+
+/* =========================
+   SERVIÇOS
+========================= */
+
+#servicos {
+    background: var(--branco);
+}
+
+.cards {
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 22px;
+}
+
+.card {
+    min-height: 240px;
+
+    padding: 32px 26px;
+
+    background: var(--fundo);
+
+    border: 1px solid #e7e7e3;
+
+    border-radius: 8px;
+
+    transition: var(--transicao);
+}
+
+.card:hover {
+    transform: translateY(-8px);
+
+    background: var(--branco);
+
+    border-color: var(--dourado);
+
+    box-shadow: var(--sombra);
+}
+
+.card h3 {
+    margin-bottom: 18px;
+
+    color: var(--grafite);
+
+    font-size: 21px;
+}
+
+.card h3::before {
+    content: "";
+
+    display: block;
+
+    width: 35px;
+    height: 3px;
+
+    margin-bottom: 20px;
+
+    background: var(--dourado);
+}
+
+.card p {
+    color: var(--cinza);
+
+    font-size: 15px;
+}
+
+
+/* =========================
+   SOBRE
+========================= */
+
+#sobre {
+    background: var(--fundo);
+}
+
+#sobre .container {
+    max-width: 850px;
+}
+
+#sobre p {
+    color: var(--cinza);
+
+    font-size: 18px;
+
+    text-align: center;
+}
+
+
+/* =========================
+   PORTFÓLIO
+========================= */
+
+#portfolio {
+    background: var(--branco);
+}
+
+.galeria {
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 18px;
+}
+
+.galeria img {
+    width: 100%;
+    height: 260px;
+
+    object-fit: cover;
+
+    border-radius: 7px;
+
+    transition: var(--transicao);
+}
+
+.galeria img:hover {
+    transform: scale(1.04);
+
+    box-shadow: var(--sombra);
+}
+
+
+/* =========================
+   CONTATO
+========================= */
+
+#contato {
+    background:
+        linear-gradient(
+            135deg,
+            #222222,
+            #111111
+        );
+
+    color: var(--branco);
+
+    text-align: center;
+}
+
+#contato h2 {
+    color: var(--branco);
+}
+
+#contato p {
+    margin-bottom: 10px;
+
+    color: #cccccc;
+
+    font-size: 17px;
+}
+
+#contato strong {
+    color: var(--dourado);
+}
+
+#contato .btn-principal {
+    margin-top: 25px;
+
+    background: var(--dourado);
+}
+
+#contato .btn-principal:hover {
+    background: var(--branco);
+
+    color: var(--grafite);
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+    padding: 65px 0 0;
+
+    background: #1f1f1f;
+
+    color: var(--branco);
+}
+
+.footer-content {
+    display: grid;
+
+    grid-template-columns:
+        1.5fr
+        1fr
+        1fr
+        1fr
+        1.4fr;
+
+    gap: 35px;
+
+    align-items: start;
+}
+
+
+/* =========================
+   IDENTIDADE
+========================= */
+
+.footer-brand img {
+    width: 170px;
+    height: auto;
+
+    margin-bottom: 20px;
+}
+
+.footer-brand p {
+    max-width: 280px;
+
+    color: #a9a9a9;
+
+    line-height: 1.7;
+
+    font-size: 15px;
+}
+
+
+/* =========================
+   TÍTULOS
+========================= */
+
+.footer h3 {
+    margin-bottom: 22px;
+
+    color: var(--dourado);
+
+    font-size: 18px;
+
+    font-weight: 600;
+}
+
+
+/* =========================
+   LINKS
+========================= */
+
+.footer-links a {
+    display: block;
+
+    margin-bottom: 13px;
+
+    color: #bdbdbd;
+
+    text-decoration: none;
+
+    font-size: 15px;
+
+    transition: var(--transicao);
+}
+
+.footer-links a:hover {
+    color: var(--dourado);
+}
+
+
+/* =========================
+   TEXTOS
+========================= */
+
+.footer-links p {
+    margin-bottom: 12px;
+
+    color: #bdbdbd;
+
+    font-size: 15px;
+}
+
+
+/* =========================
+   CONTATOS
+========================= */
+
+.footer-contact a {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    margin-bottom: 15px;
+
+    color: #bdbdbd;
+
+    text-decoration: none;
+
+    font-size: 15px;
+
+    line-height: 1.5;
+
+    transition: var(--transicao);
+}
+
+.footer-contact a:hover {
+    color: var(--dourado);
+}
+
+.footer-contact i {
+    width: 20px;
+
+    margin-top: 4px;
+
+    color: var(--dourado);
+
+    font-size: 17px;
+}
+
+
+/* =========================
+   COPYRIGHT
+========================= */
+
+.footer-bottom {
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    width: 100%;
+
+    margin-top: 55px;
+
+    padding: 22px 0;
+
+    border-top:
+        1px solid
+        rgba(255, 255, 255, 0.12);
+
+    text-align: center;
+}
+
+.footer-bottom .copyright {
+    margin: 0;
+
+    color: #777777;
+
+    font-size: 13px;
+
+    text-align: center;
+}
+
+
+/* =========================
+   WHATSAPP FLUTUANTE
+========================= */
+
+.whatsapp {
+    position: fixed;
+
+    right: 25px;
+    bottom: 25px;
+
+    z-index: 1000;
+
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #25d366;
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 30px;
+
+    box-shadow:
+        0 5px 20px
+        rgba(0, 0, 0, 0.25);
+
+    transition: var(--transicao);
+}
+
+.whatsapp:hover {
+    transform: scale(1.1);
+
+    box-shadow:
+        0 8px 25px
+        rgba(37, 211, 102, 0.4);
+}
+
+
+/* =========================
+   RESPONSIVIDADE
+========================= */
+
+@media (max-width: 1200px) {
+
+    .footer-content {
+        grid-template-columns:
+            1.4fr
+            1fr
+            1fr
+            1.4fr;
+    }
+
+    .footer-brand {
+        grid-column: span 4;
+    }
+
+    .footer-brand p {
+        max-width: 500px;
+    }
+}
+
+
+@media (max-width: 1000px) {
+
+    header .container {
+        gap: 20px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .galeria {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #inicio .container {
+        gap: 40px;
+    }
+
+    .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-brand {
+        grid-column: span 2;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    header .container {
+        min-height: 70px;
+    }
+
+    .logo img {
+        width: 140px;
+    }
+
+    nav {
+        display: none;
+    }
+
+    .btn-header {
+        padding: 11px 16px;
+
+        font-size: 12px;
+    }
+
+    #inicio {
+        padding: 70px 0;
+    }
+
+    #inicio .container {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-texto {
+        margin: 0 auto;
+
+        text-align: center;
+    }
+
+    .hero-texto h1 {
+        font-size: 43px;
+    }
+
+    .hero-texto h1::after {
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    .hero-texto p {
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    .hero-texto .btn-principal {
+        display: inline-flex;
+
+        max-width: 100%;
+    }
+
+    .hero-imagem {
+        margin-top: 20px;
+    }
+
+    .hero-imagem img {
+        height: 350px;
+    }
+
+    section {
+        padding: 75px 0;
+    }
+
+    section h2 {
+        font-size: 32px;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+
+        gap: 35px;
+    }
+
+    .footer-brand {
+        grid-column: auto;
+    }
+
+    .footer-bottom {
+        justify-content: center;
+
+        text-align: center;
+    }
+}
+
+
+@media (max-width: 550px) {
+
+    .container {
+        width: 92%;
+    }
+
+    .btn-header {
+        display: none;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .galeria {
+        grid-template-columns: 1fr;
+    }
+
+    .galeria img {
+        height: 240px;
+    }
+
+    .hero-texto h1 {
+        font-size: 38px;
+    }
+
+    .hero-texto .btn-principal {
+        width: 100%;
+
+        padding: 14px 16px;
+
+        font-size: 13px;
+    }
+
+    .whatsapp {
+        right: 18px;
+        bottom: 18px;
+
+        width: 54px;
+        height: 54px;
+
+        font-size: 27px;
+    }
+}
