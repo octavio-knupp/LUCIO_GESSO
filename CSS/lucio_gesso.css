@@ -729,6 +729,362 @@ section h2::after {
         rgba(37, 211, 102, 0.4);
 }
 
+/* ==========================================================
+   COMPATIBILIDADE COM JAVASCRIPT
+========================================================== */
+
+
+/* =========================
+   HEADER ATIVO
+========================= */
+
+header{
+    transition:
+        background .35s ease,
+        box-shadow .35s ease,
+        border-color .35s ease;
+}
+
+header.ativo{
+
+    background:rgba(255,255,255,.98);
+
+    box-shadow:0 10px 35px rgba(0,0,0,.08);
+
+    border-bottom-color:transparent;
+
+}
+
+
+/* =========================
+   MENU ATIVO
+========================= */
+
+nav a.active{
+
+    color:var(--dourado);
+
+}
+
+nav a.active::after{
+
+    width:100%;
+
+}
+
+
+/* =========================
+   ANIMAÇÕES
+========================= */
+
+.hero-texto,
+.hero-imagem,
+.card,
+section h2,
+.footer-brand,
+.footer-links,
+.footer-contact{
+
+    opacity:0;
+
+    transform:translateY(35px);
+
+    transition:
+        opacity .8s ease,
+        transform .8s ease;
+
+}
+
+.hero-texto.mostrar,
+.hero-imagem.mostrar,
+.card.mostrar,
+section h2.mostrar,
+.footer-brand.mostrar,
+.footer-links.mostrar,
+.footer-contact.mostrar{
+
+    opacity:1;
+
+    transform:translateY(0);
+
+}
+
+
+/* =========================
+   LAZY LOADING
+========================= */
+
+img{
+
+    opacity:0;
+
+    transform:scale(.96);
+
+    transition:
+        opacity .7s ease,
+        transform .7s ease;
+
+}
+
+img.imagem-visivel{
+
+    opacity:1;
+
+    transform:scale(1);
+
+}
+
+
+/* =========================
+   GALERIA
+========================= */
+
+.galeria img{
+
+    cursor:pointer;
+
+}
+
+.galeria img:hover{
+
+    transform:scale(1.05);
+
+}
+
+
+/* =========================
+   BOTÃO VOLTAR AO TOPO
+========================= */
+
+.btn-topo{
+
+    position:fixed;
+
+    right:25px;
+
+    bottom:100px;
+
+    width:55px;
+
+    height:55px;
+
+    border:none;
+
+    border-radius:50%;
+
+    background:var(--grafite);
+
+    color:#fff;
+
+    cursor:pointer;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:18px;
+
+    box-shadow:var(--sombra);
+
+    z-index:998;
+
+    opacity:0;
+
+    visibility:hidden;
+
+    transform:translateY(20px);
+
+    transition:all .35s ease;
+
+}
+
+.btn-topo.mostrar{
+
+    opacity:1;
+
+    visibility:visible;
+
+    transform:translateY(0);
+
+}
+
+.btn-topo:hover{
+
+    background:var(--dourado);
+
+    transform:translateY(-5px);
+
+}
+
+
+/* =========================
+   WHATSAPP ANIMADO
+========================= */
+
+.whatsapp{
+
+    opacity:0;
+
+    visibility:hidden;
+
+    transform:translateY(20px);
+
+}
+
+.whatsapp.mostrar{
+
+    opacity:1;
+
+    visibility:visible;
+
+    transform:translateY(0);
+
+}
+
+.whatsapp.pulse{
+
+    animation:pulseWhatsapp 1s;
+
+}
+
+
+/* =========================
+   LIGHTBOX
+========================= */
+
+.lightbox{
+
+    position:fixed;
+
+    inset:0;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:rgba(0,0,0,.92);
+
+    opacity:0;
+
+    visibility:hidden;
+
+    transition:.35s ease;
+
+    z-index:9999;
+
+}
+
+.lightbox.open{
+
+    opacity:1;
+
+    visibility:visible;
+
+}
+
+.lightbox-image{
+
+    max-width:90%;
+
+    max-height:85vh;
+
+    border-radius:8px;
+
+    box-shadow:0 25px 60px rgba(0,0,0,.45);
+
+}
+
+.lightbox-prev,
+.lightbox-next,
+.lightbox-close{
+
+    position:absolute;
+
+    width:52px;
+
+    height:52px;
+
+    border:none;
+
+    border-radius:50%;
+
+    cursor:pointer;
+
+    background:rgba(255,255,255,.15);
+
+    color:#fff;
+
+    font-size:20px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    transition:.3s;
+
+}
+
+.lightbox-prev:hover,
+.lightbox-next:hover,
+.lightbox-close:hover{
+
+    background:var(--dourado);
+
+}
+
+.lightbox-prev{
+
+    left:35px;
+
+}
+
+.lightbox-next{
+
+    right:35px;
+
+}
+
+.lightbox-close{
+
+    top:30px;
+
+    right:30px;
+
+}
+
+
+/* =========================
+   KEYFRAMES
+========================= */
+
+@keyframes pulseWhatsapp{
+
+    0%{
+
+        transform:scale(1);
+
+    }
+
+    50%{
+
+        transform:scale(1.12);
+
+    }
+
+    100%{
+
+        transform:scale(1);
+
+    }
+
+}
+
 
 /* =========================
    RESPONSIVIDADE
