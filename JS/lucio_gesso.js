@@ -30,22 +30,15 @@ const CONFIG = {
 const elements = {
 
     header: document.querySelector("header"),
-
     heroTexto: document.querySelector(".hero-texto"),
-
     heroImagem: document.querySelector(".hero-imagem"),
-
     whatsapp: document.querySelector(".whatsapp"),
-
     cards: document.querySelectorAll(".card"),
-
     sections: document.querySelectorAll("section"),
-
     navLinks: document.querySelectorAll("nav a"),
-
     titulos: document.querySelectorAll("h2"),
 
-    galeria: document.querySelectorAll(".galeria img")
+    galeria: document.querySelectorAll(".carrossel-slide img")  // <-- alterado
 
 };
 
@@ -341,135 +334,6 @@ function initLazyLoading() {
     });
 
 }
-/* ==========================================================
-   LIGHTBOX DA GALERIA
-========================================================== */
-
-function initLightbox() {
-
-    if (!elements.galeria.length) return;
-
-    let currentIndex = 0;
-
-    const lightbox = document.createElement("div");
-    lightbox.className = "lightbox";
-
-    lightbox.innerHTML = `
-        <button class="lightbox-prev">
-            <i class="fa-solid fa-chevron-left"></i>
-        </button>
-
-        <img class="lightbox-image">
-
-        <button class="lightbox-next">
-            <i class="fa-solid fa-chevron-right"></i>
-        </button>
-
-        <button class="lightbox-close">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-    `;
-
-    document.body.appendChild(lightbox);
-
-    const image = lightbox.querySelector(".lightbox-image");
-
-    function open(index) {
-
-        currentIndex = index;
-
-        image.src = elements.galeria[index].src;
-
-        lightbox.classList.add("open");
-
-        document.body.style.overflow = "hidden";
-
-    }
-
-    function close() {
-
-        lightbox.classList.remove("open");
-
-        document.body.style.overflow = "";
-
-    }
-
-    function next() {
-
-        currentIndex++;
-
-        if (currentIndex >= elements.galeria.length) {
-
-            currentIndex = 0;
-
-        }
-
-        image.src = elements.galeria[currentIndex].src;
-
-    }
-
-    function prev() {
-
-        currentIndex--;
-
-        if (currentIndex < 0) {
-
-            currentIndex = elements.galeria.length - 1;
-
-        }
-
-        image.src = elements.galeria[currentIndex].src;
-
-    }
-
-    elements.galeria.forEach((img, index) => {
-
-        img.addEventListener("click", () => open(index));
-
-    });
-
-    lightbox.querySelector(".lightbox-next")
-        .addEventListener("click", next);
-
-    lightbox.querySelector(".lightbox-prev")
-        .addEventListener("click", prev);
-
-    lightbox.querySelector(".lightbox-close")
-        .addEventListener("click", close);
-
-    lightbox.addEventListener("click", (e) => {
-
-        if (e.target === lightbox) {
-
-            close();
-
-        }
-
-    });
-
-    document.addEventListener("keydown", (e) => {
-
-        if (!lightbox.classList.contains("open")) return;
-
-        switch (e.key) {
-
-            case "Escape":
-                close();
-                break;
-
-            case "ArrowRight":
-                next();
-                break;
-
-            case "ArrowLeft":
-                prev();
-                break;
-
-        }
-
-    });
-
-}
 
 
 /* ==========================================================
@@ -534,6 +398,74 @@ function initCounter() {
 
 }
 
+/* ==========================================================
+   CARROSSEL
+========================================================== */
+
+function initCarrossel() {
+
+    const carrossel = document.querySelector(".carrossel");
+    if (!carrossel) return;
+
+    const track = carrossel.querySelector(".carrossel-track");
+    const slides = carrossel.querySelectorAll(".carrossel-slide");
+    const indicadoresBox = carrossel.querySelector(".carrossel-indicadores");
+
+    let index = 0;
+    const total = slides.length;
+
+    // Cria indicadores
+    slides.forEach((_, i) => {
+        const dot = document.createElement("button");
+        dot.className = "carrossel-indicador" + (i === 0 ? " ativo" : "");
+        dot.setAttribute("aria-label", `Ir para imagem ${i + 1}`);
+        dot.addEventListener("click", () => irPara(i));
+        indicadoresBox.appendChild(dot);
+    });
+
+    const dots = indicadoresBox.querySelectorAll(".carrossel-indicador");
+
+    function irPara(i) {
+        index = (i + total) % total;
+        track.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach((d, k) => d.classList.toggle("ativo", k === index));
+    }
+
+    function proximo() { irPara(index + 1); }
+    function anterior() { irPara(index - 1); }
+
+    // Botões
+    carrossel.querySelector(".carrossel-next")
+        .addEventListener("click", proximo);
+
+    carrossel.querySelector(".carrossel-prev")
+        .addEventListener("click", anterior);
+
+    // Autoplay
+    let autoplay = setInterval(proximo, 5000);
+
+    function reiniciar() {
+        clearInterval(autoplay);
+        autoplay = setInterval(proximo, 5000);
+    }
+
+    carrossel.addEventListener("mouseenter", () => clearInterval(autoplay));
+    carrossel.addEventListener("mouseleave", reiniciar);
+
+    // Swipe (touch)
+    let startX = 0;
+    carrossel.addEventListener("touchstart", e => {
+        startX = e.touches[0].clientX;
+    }, { passive: true });
+
+    carrossel.addEventListener("touchend", e => {
+        const diff = startX - e.changedTouches[0].clientX;
+        if (Math.abs(diff) > 50) {
+            diff > 0 ? proximo() : anterior();
+            reiniciar();
+        }
+    });
+}
 
 /* ==========================================================
    INICIALIZAÇÃO
@@ -551,11 +483,11 @@ function init() {
 
     initLazyLoading();
 
-    initLightbox();
-
     initBackToTop();
 
     initCounter();
+
+    initCarrossel();
 
     window.addEventListener(
 
