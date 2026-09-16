@@ -399,7 +399,7 @@ function initCounter() {
 }
 
 /* ==========================================================
-   CARROSSEL
+   CARROSSEL ESTILO STORIES
 ========================================================== */
 
 function initCarrossel() {
@@ -414,7 +414,7 @@ function initCarrossel() {
     let index = 0;
     const total = slides.length;
 
-    // Cria indicadores
+    /* Cria indicadores */
     slides.forEach((_, i) => {
         const dot = document.createElement("button");
         dot.className = "carrossel-indicador" + (i === 0 ? " ativo" : "");
@@ -425,23 +425,41 @@ function initCarrossel() {
 
     const dots = indicadoresBox.querySelectorAll(".carrossel-indicador");
 
+    /* Atualiza posição, classes e indicadores */
+    function atualizar() {
+
+        // Cada slide ocupa 60%, então centralizamos deslocando 20% por índice
+        const offset = (index * 60) - 20;
+        track.style.transform = `translateX(-${offset}%)`;
+
+        slides.forEach((slide, i) => {
+            slide.classList.toggle("ativo", i === index);
+        });
+
+        dots.forEach((dot, i) => {
+            dot.classList.toggle("ativo", i === index);
+        });
+
+    }
+
     function irPara(i) {
+
         index = (i + total) % total;
-        track.style.transform = `translateX(-${index * 100}%)`;
-        dots.forEach((d, k) => d.classList.toggle("ativo", k === index));
+        atualizar();
+
     }
 
     function proximo() { irPara(index + 1); }
     function anterior() { irPara(index - 1); }
 
-    // Botões
+    /* Botões */
     carrossel.querySelector(".carrossel-next")
-        .addEventListener("click", proximo);
+        .addEventListener("click", () => { proximo(); reiniciar(); });
 
     carrossel.querySelector(".carrossel-prev")
-        .addEventListener("click", anterior);
+        .addEventListener("click", () => { anterior(); reiniciar(); });
 
-    // Autoplay
+    /* Autoplay */
     let autoplay = setInterval(proximo, 5000);
 
     function reiniciar() {
@@ -452,7 +470,7 @@ function initCarrossel() {
     carrossel.addEventListener("mouseenter", () => clearInterval(autoplay));
     carrossel.addEventListener("mouseleave", reiniciar);
 
-    // Swipe (touch)
+    /* Swipe (touch) */
     let startX = 0;
     carrossel.addEventListener("touchstart", e => {
         startX = e.touches[0].clientX;
@@ -465,6 +483,10 @@ function initCarrossel() {
             reiniciar();
         }
     });
+
+    /* Inicializa */
+    atualizar();
+
 }
 
 /* ==========================================================

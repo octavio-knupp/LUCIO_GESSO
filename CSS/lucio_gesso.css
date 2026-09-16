@@ -1272,47 +1272,85 @@ img.imagem-visivel{
 }
 
 /* =========================
-   CARROSSEL
+   CARROSSEL ESTILO STORIES
 ========================= */
 
 .carrossel {
     position: relative;
-    max-width: 1000px;
-    margin: 0 auto;
+    width: 100%;
+    overflow: hidden;
+    padding: 20px 0;
 }
 
 .carrossel-viewport {
-    overflow: hidden;
-    border-radius: 10px;
-    box-shadow: var(--sombra);
+    overflow: visible;      /* deixa as laterais aparecerem */
+    position: relative;
+    height: 460px;
 }
 
 .carrossel-track {
     display: flex;
-    transition: transform 0.6s ease;
+    align-items: center;
+    height: 100%;
+    transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
 }
 
+/* Cada slide ocupa 60% da largura — sobra 20% de cada lado pra espiar */
 .carrossel-slide {
-    flex: 0 0 100%;
+    flex: 0 0 60%;
+    height: 100%;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition:
+        transform 0.7s ease,
+        opacity 0.7s ease,
+        filter 0.7s ease;
+
+    opacity: 0.45;
+    filter: blur(6px) brightness(0.7);
+    transform: scale(0.85);
 }
 
 .carrossel-slide img {
     width: 100%;
-    height: 560px;
+    height: 100%;
     object-fit: cover;
+    border-radius: 14px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
     display: block;
+
+    /* Sobrescreve o lazy loading global */
     opacity: 1 !important;
     transform: none !important;
 }
 
+/* Slide ATIVO — nítido, grande, destacado */
+.carrossel-slide.ativo {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+    transform: scale(1);
+    z-index: 2;
+}
+
+.carrossel-slide.ativo img {
+    box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.35),
+        0 0 0 3px var(--dourado);
+}
+
+/* Botões */
 .carrossel-btn {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     z-index: 10;
 
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
 
     display: flex;
     align-items: center;
@@ -1322,32 +1360,34 @@ img.imagem-visivel{
     border-radius: 50%;
     cursor: pointer;
 
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.95);
     color: var(--grafite);
-    font-size: 18px;
+    font-size: 16px;
 
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
     transition: var(--transicao);
 }
 
 .carrossel-btn:hover {
     background: var(--dourado);
     color: var(--branco);
+    transform: translateY(-50%) scale(1.08);
 }
 
-.carrossel-prev { left: 20px; }
-.carrossel-next { right: 20px; }
+.carrossel-prev { left: 30px; }
+.carrossel-next { right: 30px; }
 
+/* Indicadores */
 .carrossel-indicadores {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     margin-top: 25px;
 }
 
 .carrossel-indicador {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     border: none;
     border-radius: 50%;
     background: #cfcfcf;
@@ -1356,19 +1396,37 @@ img.imagem-visivel{
 }
 
 .carrossel-indicador.ativo {
-    width: 30px;
-    border-radius: 5px;
+    width: 26px;
+    border-radius: 4px;
     background: var(--dourado);
 }
 
+/* Responsivo */
 @media (max-width: 768px) {
-    .carrossel-slide img { height: 380px; }
-    .carrossel-btn { width: 42px; height: 42px; font-size: 15px; }
-    .carrossel-prev { left: 10px; }
-    .carrossel-next { right: 10px; }
+
+    .carrossel-viewport { height: 320px; }
+
+    .carrossel-slide { flex: 0 0 78%; padding: 0 8px; }
+
+    .carrossel-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+    }
+
+    .carrossel-prev { left: 12px; }
+    .carrossel-next { right: 12px; }
 }
 
 @media (max-width: 550px) {
-    .carrossel-slide img { height: 260px; }
-    .carrossel-btn { width: 36px; height: 36px; font-size: 13px; }
+
+    .carrossel-viewport { height: 240px; }
+
+    .carrossel-slide { flex: 0 0 85%; }
+
+    .carrossel-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
 }
