@@ -36,9 +36,7 @@ const elements = {
     cards: document.querySelectorAll(".card"),
     sections: document.querySelectorAll("section"),
     navLinks: document.querySelectorAll("nav a"),
-    titulos: document.querySelectorAll("h2"),
-
-    galeria: document.querySelectorAll(".carrossel-slide img")  // <-- alterado
+    titulos: document.querySelectorAll("h2")
 
 };
 
@@ -178,6 +176,7 @@ const handleScroll = Utils.throttle(() => {
 
 });
 
+
 /* ==========================================================
    HERO
 ========================================================== */
@@ -309,7 +308,8 @@ function initReveal() {
 
 function initLazyLoading() {
 
-    const imagens = document.querySelectorAll("img");
+    /* Ignora as imagens do carrossel */
+    const imagens = document.querySelectorAll("img:not(.carrossel-slide img)");
 
     const observer = createObserver((entries, obs) => {
 
@@ -398,6 +398,7 @@ function initCounter() {
 
 }
 
+
 /* ==========================================================
    CARROSSEL ESTILO STORIES
 ========================================================== */
@@ -407,6 +408,7 @@ function initCarrossel() {
     const carrossel = document.querySelector(".carrossel");
     if (!carrossel) return;
 
+    const viewport = carrossel.querySelector(".carrossel-viewport");
     const track = carrossel.querySelector(".carrossel-track");
     const slides = carrossel.querySelectorAll(".carrossel-slide");
     const indicadoresBox = carrossel.querySelector(".carrossel-indicadores");
@@ -425,12 +427,8 @@ function initCarrossel() {
 
     const dots = indicadoresBox.querySelectorAll(".carrossel-indicador");
 
-    /* Atualiza posição, classes e indicadores */
-    function atualizar() {
-
-        // Cada slide ocupa 60%, então centralizamos deslocando 20% por índice
-        const offset = (index * 60) - 20;
-        track.style.transform = `translateX(-${offset}%)`;
+    /* Aplica as classes .ativo (indica qual slide está em destaque) */
+    function aplicarClasses() {
 
         slides.forEach((slide, i) => {
             slide.classList.toggle("ativo", i === index);
@@ -439,6 +437,41 @@ function initCarrossel() {
         dots.forEach((dot, i) => {
             dot.classList.toggle("ativo", i === index);
         });
+
+    }
+
+    /* Mede e centraliza o slide ativo */
+    function centralizar() {
+
+        const slideAtivo = slides[index];
+
+        /* Posição e largura do slide ativo */
+        const slideLeft = slideAtivo.offsetLeft;
+        const slideWidth = slideAtivo.offsetWidth;
+
+        /* Largura visível da viewport */
+        const viewportWidth = viewport.clientWidth;
+
+        /* Cálculo pelo CENTRO do slide */
+        const slideCenter = slideLeft + slideWidth / 2;
+        const viewportCenter = viewportWidth / 2;
+
+        /* Sem travar em 0/máximo: o 1º e o último slide também
+           precisam "sobrar" espaço vazio nas pontas pra centralizar de verdade */
+        const deslocamento = slideCenter - viewportCenter;
+
+        track.style.transform = `translateX(-${deslocamento}px)`;
+
+    }
+
+    /* Atualiza classes e depois centraliza (na ordem correta) */
+    function atualizar() {
+
+        /* 1. Troca as classes primeiro */
+        aplicarClasses();
+
+        /* 2. Espera o próximo frame para medir com os estilos aplicados */
+        requestAnimationFrame(centralizar);
 
     }
 
@@ -484,10 +517,37 @@ function initCarrossel() {
         }
     });
 
-    /* Inicializa */
+    /* Recalcula a centralização ao redimensionar a janela */
+    window.addEventListener("resize", () => {
+        requestAnimationFrame(centralizar);
+    });
+
+    /* Espera as imagens carregarem antes de centralizar com medidas finais */
+    const imagensDoCarrossel = carrossel.querySelectorAll("img");
+
+    const promessasDeCarregamento = Array.from(imagensDoCarrossel).map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise(resolve => {
+            img.addEventListener("load", resolve, { once: true });
+            img.addEventListener("error", resolve, { once: true });
+        });
+    });
+
+    /* Centraliza assim que possível (medida provisória) */
     atualizar();
 
+    /* E recentraliza quando TODAS as imagens já tiverem o tamanho real */
+    Promise.all(promessasDeCarregamento).then(() => {
+        requestAnimationFrame(centralizar);
+    });
+
+    /* Garantia extra: recalcula também no load total da página */
+    window.addEventListener("load", () => {
+        requestAnimationFrame(centralizar);
+    });
+
 }
+
 
 /* ==========================================================
    INICIALIZAÇÃO
