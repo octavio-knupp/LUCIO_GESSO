@@ -16,6 +16,7 @@
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
 
+        <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 
 <body>
@@ -509,17 +510,53 @@
     </footer>
 
 
-    <!-- ================= BOTÃO FLUTUANTE WHATSAPP ================= -->
+        <!-- ================= BOTÃO FLUTUANTE TRIAGEM IA ================= -->
 
-    <a
-        href="https://wa.me/5541*********?text=Olá!%20Gostaria%20de%20solicitar%20um%20orçamento."
-        class="whatsapp"
-        target="_blank"
-        aria-label="Entrar em contato pelo WhatsApp">
+        <button
+        type="button"
+        class="triagem-btn"
+        id="triagemBtn"
+        aria-label="Iniciar atendimento">
 
-        <i class="fa-brands fa-whatsapp"></i>
+        <i class="fa-solid fa-comment-dots" id="triagemIconAbrir"></i>
+        <i class="fa-solid fa-xmark" id="triagemIconFechar"></i>
 
-    </a>
+    </button>
+
+
+        <!-- ================= PAINEL DE TRIAGEM ================= -->
+
+        <div class="triagem-painel" id="triagemPainel">
+
+            <div class="triagem-header">
+    
+                <div class="triagem-header-info">
+                    <strong>Lucio Gesso</strong>
+                    <span>Atendimento rápido</span>
+                </div>
+    
+                <button
+                    type="button"
+                    class="triagem-encerrar"
+                    id="triagemEncerrar"
+                    title="Encerrar atendimento">
+    
+                    <i class="fa-solid fa-xmark"></i>
+                    Encerrar
+    
+                </button>
+    
+            </div>
+    
+            <div class="triagem-corpo" id="triagemCorpo">
+                <!-- As mensagens e perguntas são inseridas aqui via JS -->
+            </div>
+    
+            <div class="triagem-rodape" id="triagemRodape">
+                <!-- Input de texto ou botões de opção aparecem aqui via JS -->
+            </div>
+    
+        </div>
 
 
     <script src="JS/lucio_gesso.js"></script>
