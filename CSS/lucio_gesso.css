@@ -1402,3 +1402,137 @@ img.imagem-visivel {
         font-size: 13px;
     }
 }
+
+/* ================= HERO COM IMAGEM E DEGRADÊ ================= */
+
+#inicio {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 620px;
+    display: flex;
+    align-items: center;
+    background: #f7f7f5;
+}
+
+/* Imagem de fundo */
+#inicio .hero-imagem {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    width: 70%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    z-index: -1;
+    opacity: 0;
+
+    transition: opacity 0.8s ease;
+}
+
+/* Exibe a imagem após o carregamento */
+#inicio .hero-imagem.mostrar {
+    opacity: 1;
+}
+
+/* Degradê claro à esquerda e imagem visível à direita */
+#inicio::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        90deg,
+        #f7f7f5 0%,
+        #f7f7f5 28%,
+        rgba(247, 247, 245, 0.95) 42%,
+        rgba(247, 247, 245, 0.70) 55%,
+        rgba(247, 247, 245, 0.20) 75%,
+        rgba(247, 247, 245, 0) 100%
+    );
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Texto e botão acima do fundo */
+#inicio .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+
+#inicio .hero-texto {
+    max-width: 560px;
+}
+
+/* Ajustes para celular */
+@media (max-width: 768px) {
+    #inicio {
+        min-height: 600px;
+    }
+
+    #inicio .hero-imagem {
+        width: 100%;
+        object-position: center;
+    }
+
+    #inicio::before {
+        background: linear-gradient(
+            180deg,
+            rgba(247, 247, 245, 0.96) 0%,
+            rgba(247, 247, 245, 0.88) 55%,
+            rgba(247, 247, 245, 0.45) 100%
+        );
+    }
+
+    #inicio .hero-texto {
+        max-width: 100%;
+    }
+}
+
+/* Ajuste das camadas do hero */
+#inicio {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #f7f7f5;
+}
+
+#inicio .hero-imagem {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 70%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+    opacity: 1;
+}
+
+/* Degradê que mistura o fundo claro com a imagem */
+#inicio::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        #f7f7f5 0%,
+        #f7f7f5 25%,
+        rgba(247, 247, 245, 0.95) 38%,
+        rgba(247, 247, 245, 0.75) 50%,
+        rgba(247, 247, 245, 0.35) 65%,
+        rgba(247, 247, 245, 0) 82%
+    );
+    z-index: 1;
+    pointer-events: none;
+}
+
+#inicio .container {
+    position: relative;
+    z-index: 2;
+}

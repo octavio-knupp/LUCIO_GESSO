@@ -391,8 +391,10 @@ function initCounter() {
 }
 
 
+
+
 /* ==========================================================
-   CARROSSEL ESTILO STORIES
+   CARROSSEL INFINITO
 ========================================================== */
 
 function initCarrossel() {
@@ -402,141 +404,221 @@ function initCarrossel() {
 
     const viewport = carrossel.querySelector(".carrossel-viewport");
     const track = carrossel.querySelector(".carrossel-track");
-    const slides = carrossel.querySelectorAll(".carrossel-slide");
     const indicadoresBox = carrossel.querySelector(".carrossel-indicadores");
 
-    let index = 0;
-    const total = slides.length;
+    const slidesOriginais = Array.from(
+        track.querySelectorAll(".carrossel-slide")
+    );
 
-    /* Cria indicadores */
-    slides.forEach((_, i) => {
+    const total = slidesOriginais.length;
+
+    if (total < 2) return;
+
+    let index = 1;
+    let autoplay;
+    let startX = 0;
+    let animando = false;
+
+    const intervalo = 5000;
+
+    /* Limpa indicadores anteriores */
+    indicadoresBox.innerHTML = "";
+
+    /* Clona a última imagem para o início */
+    const cloneUltimo = slidesOriginais[total - 1].cloneNode(true);
+
+    /* Clona a primeira imagem para o final */
+    const clonePrimeiro = slidesOriginais[0].cloneNode(true);
+
+    cloneUltimo.classList.add("carrossel-clone");
+    clonePrimeiro.classList.add("carrossel-clone");
+
+    cloneUltimo.setAttribute("aria-hidden", "true");
+    clonePrimeiro.setAttribute("aria-hidden", "true");
+
+    track.insertBefore(cloneUltimo, slidesOriginais[0]);
+    track.appendChild(clonePrimeiro);
+
+    const slides = Array.from(
+        track.querySelectorAll(".carrossel-slide")
+    );
+
+    /* Cria os indicadores das imagens originais */
+    slidesOriginais.forEach((_, i) => {
+
         const dot = document.createElement("button");
-        dot.className = "carrossel-indicador" + (i === 0 ? " ativo" : "");
+
+        dot.className =
+            "carrossel-indicador" + (i === 0 ? " ativo" : "");
+
         dot.setAttribute("aria-label", `Ir para imagem ${i + 1}`);
-        dot.addEventListener("click", () => irPara(i));
+
+        dot.addEventListener("click", () => {
+            irPara(i + 1);
+            reiniciarAutoplay();
+        });
+
         indicadoresBox.appendChild(dot);
+
     });
 
-    const dots = indicadoresBox.querySelectorAll(".carrossel-indicador");
+    const dots = Array.from(
+        indicadoresBox.querySelectorAll(".carrossel-indicador")
+    );
 
-    /* Aplica as classes .ativo (indica qual slide está em destaque) */
-    function aplicarClasses() {
+    /* Índice do slide original correspondente */
+    function indiceReal() {
+        if (index === 0) return total - 1;
+        if (index === total + 1) return 0;
+
+        return index - 1;
+    }
+
+    /* Atualiza destaque e indicadores */
+    function atualizarClasses() {
 
         slides.forEach((slide, i) => {
             slide.classList.toggle("ativo", i === index);
         });
 
+        const real = indiceReal();
+
         dots.forEach((dot, i) => {
-            dot.classList.toggle("ativo", i === index);
+            dot.classList.toggle("ativo", i === real);
         });
 
     }
 
-    /* Mede e centraliza o slide ativo */
-    function centralizar() {
+    /* Centraliza o slide atual */
+    function centralizar(animar = true) {
 
         const slideAtivo = slides[index];
 
-        /* Posição e largura do slide ativo */
-        const slideLeft = slideAtivo.offsetLeft;
-        const slideWidth = slideAtivo.offsetWidth;
+        if (!slideAtivo) return;
 
-        /* Largura visível da viewport */
-        const viewportWidth = viewport.clientWidth;
+        const deslocamento =
+            slideAtivo.offsetLeft +
+            slideAtivo.offsetWidth / 2 -
+            viewport.clientWidth / 2;
 
-        /* Cálculo pelo CENTRO do slide */
-        const slideCenter = slideLeft + slideWidth / 2;
-        const viewportCenter = viewportWidth / 2;
-
-        /* Sem travar em 0/máximo: o 1º e o último slide também
-           precisam "sobrar" espaço vazio nas pontas pra centralizar de verdade */
-        const deslocamento = slideCenter - viewportCenter;
+        track.style.transition = animar
+            ? "transform 0.7s cubic-bezier(0.65, 0, 0.35, 1)"
+            : "none";
 
         track.style.transform = `translateX(-${deslocamento}px)`;
 
     }
 
-    /* Atualiza classes e depois centraliza (na ordem correta) */
-    function atualizar() {
+    function atualizar(animar = true) {
+        atualizarClasses();
+        centralizar(animar);
+    }
 
-        /* 1. Troca as classes primeiro */
-        aplicarClasses();
+    function irPara(novoIndex) {
 
-        /* 2. Espera o próximo frame para medir com os estilos aplicados */
-        requestAnimationFrame(centralizar);
+        if (animando) return;
+
+        index = novoIndex;
+        animando = true;
+
+        atualizar(true);
 
     }
 
-    function irPara(i) {
-
-        index = (i + total) % total;
-        atualizar();
-
+    function proximo() {
+        irPara(index + 1);
     }
 
-    function proximo() { irPara(index + 1); }
-    function anterior() { irPara(index - 1); }
+    function anterior() {
+        irPara(index - 1);
+    }
 
-    /* Botões */
+    /* Quando termina a animação, reposiciona nos slides originais */
+    track.addEventListener("transitionend", (event) => {
+
+        if (event.propertyName !== "transform") return;
+
+        if (index === 0) {
+            index = total;
+            atualizar(false);
+        } else if (index === total + 1) {
+            index = 1;
+            atualizar(false);
+        }
+
+        animando = false;
+
+    });
+
+    /* Setas */
     carrossel.querySelector(".carrossel-next")
-        .addEventListener("click", () => { proximo(); reiniciar(); });
+        ?.addEventListener("click", () => {
+            proximo();
+            reiniciarAutoplay();
+        });
 
     carrossel.querySelector(".carrossel-prev")
-        .addEventListener("click", () => { anterior(); reiniciar(); });
+        ?.addEventListener("click", () => {
+            anterior();
+            reiniciarAutoplay();
+        });
 
     /* Autoplay */
-    let autoplay = setInterval(proximo, 5000);
-
-    function reiniciar() {
+    function iniciarAutoplay() {
         clearInterval(autoplay);
-        autoplay = setInterval(proximo, 5000);
+        autoplay = setInterval(proximo, intervalo);
     }
 
-    carrossel.addEventListener("mouseenter", () => clearInterval(autoplay));
-    carrossel.addEventListener("mouseleave", reiniciar);
+    function reiniciarAutoplay() {
+        iniciarAutoplay();
+    }
 
-    /* Swipe (touch) */
-    let startX = 0;
-    carrossel.addEventListener("touchstart", e => {
-        startX = e.touches[0].clientX;
+    carrossel.addEventListener("mouseenter", () => {
+        clearInterval(autoplay);
+    });
+
+    carrossel.addEventListener("mouseleave", iniciarAutoplay);
+
+    /* Navegação por toque no celular */
+    carrossel.addEventListener("touchstart", (event) => {
+        startX = event.touches[0].clientX;
     }, { passive: true });
 
-    carrossel.addEventListener("touchend", e => {
-        const diff = startX - e.changedTouches[0].clientX;
-        if (Math.abs(diff) > 50) {
-            diff > 0 ? proximo() : anterior();
-            reiniciar();
+    carrossel.addEventListener("touchend", (event) => {
+
+        const diferenca = startX - event.changedTouches[0].clientX;
+
+        if (Math.abs(diferenca) > 50) {
+            diferenca > 0 ? proximo() : anterior();
+            reiniciarAutoplay();
         }
+
     });
 
-    /* Recalcula a centralização ao redimensionar a janela */
+    /* Recalcula ao mudar o tamanho da tela */
     window.addEventListener("resize", () => {
-        requestAnimationFrame(centralizar);
+        atualizar(false);
     });
 
-    /* Espera as imagens carregarem antes de centralizar com medidas finais */
-    const imagensDoCarrossel = carrossel.querySelectorAll("img");
+    /* Espera as imagens carregarem */
+    const imagens = Array.from(track.querySelectorAll("img"));
 
-    const promessasDeCarregamento = Array.from(imagensDoCarrossel).map(img => {
+    Promise.all(imagens.map(img => {
+
         if (img.complete) return Promise.resolve();
+
         return new Promise(resolve => {
             img.addEventListener("load", resolve, { once: true });
             img.addEventListener("error", resolve, { once: true });
         });
+
+    })).then(() => {
+        atualizar(false);
+        iniciarAutoplay();
     });
 
-    /* Centraliza assim que possível (medida provisória) */
-    atualizar();
-
-    /* E recentraliza quando TODAS as imagens já tiverem o tamanho real */
-    Promise.all(promessasDeCarregamento).then(() => {
-        requestAnimationFrame(centralizar);
-    });
-
-    /* Garantia extra: recalcula também no load total da página */
-    window.addEventListener("load", () => {
-        requestAnimationFrame(centralizar);
-    });
+    /* Inicia na primeira imagem original */
+    atualizar(false);
 
 }
 
