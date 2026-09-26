@@ -1,4 +1,17 @@
 /* ==========================================================
+   EMAILJS
+========================================================== */
+
+const EMAILJS_PUBLIC_KEY = "fN_DT1-uZYaRZl5Al";
+const EMAILJS_SERVICE_ID = "service_ux5py0f";
+const EMAILJS_TEMPLATE_ID = "template_zsgwjb6";
+
+if (window.emailjs) {
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+}
+
+
+/* ==========================================================
    LUCIO GESSO
    script.js
 ========================================================== */
@@ -32,7 +45,6 @@ const elements = {
     header: document.querySelector("header"),
     heroTexto: document.querySelector(".hero-texto"),
     heroImagem: document.querySelector(".hero-imagem"),
-    whatsapp: document.querySelector(".whatsapp"),
     cards: document.querySelectorAll(".card"),
     sections: document.querySelectorAll("section"),
     navLinks: document.querySelectorAll("nav a"),
@@ -127,24 +139,6 @@ function updateMenu() {
 
 }
 
-
-/* ==========================================================
-   WHATSAPP
-========================================================== */
-
-function updateWhatsapp() {
-
-    elements.whatsapp.classList.toggle(
-
-        "mostrar",
-
-        window.scrollY > CONFIG.whatsappOffset
-
-    );
-
-}
-
-
 /* ==========================================================
    PARALLAX
 ========================================================== */
@@ -169,8 +163,6 @@ const handleScroll = Utils.throttle(() => {
     updateHeader();
 
     updateMenu();
-
-    updateWhatsapp();
 
     updateParallax();
 
@@ -548,6 +540,321 @@ function initCarrossel() {
 
 }
 
+/* ==========================================================
+   TRIAGEM / PRÉ-ATENDIMENTO
+========================================================== */
+
+function initTriagem() {
+
+    const btn = document.getElementById("triagemBtn");
+    const painel = document.getElementById("triagemPainel");
+    const corpo = document.getElementById("triagemCorpo");
+    const rodape = document.getElementById("triagemRodape");
+    const botaoEncerrar = document.getElementById("triagemEncerrar");
+
+    if (!btn || !painel) return;
+
+    /* Perguntas do fluxo guiado, em ordem */
+    const perguntas = [
+        {
+            chave: "servico",
+            tipo: "opcoes",
+            texto: "Oi! 👋 Sou o assistente da Lucio Gesso. Vamos fazer um pré-atendimento rápido. Qual serviço você precisa?",
+            opcoes: ["Forro de Gesso", "Rebaixamento de Teto", "Drywall", "Sancas", "Molduras", "Outro"]
+        },
+        {
+            chave: "local",
+            tipo: "texto",
+            texto: "Legal! Em qual bairro ou cidade fica o local do serviço?",
+            placeholder: "Ex: Água Verde, Curitiba"
+        },
+        {
+            chave: "urgencia",
+            tipo: "opcoes",
+            texto: "Qual a urgência do serviço?",
+            opcoes: ["É urgente", "Nas próximas semanas", "Só pesquisando preços"]
+        },
+        {
+            chave: "nome",
+            tipo: "texto",
+            texto: "Perfeito. Qual o seu nome?",
+            placeholder: "Seu nome"
+        },
+        {
+            chave: "telefone",
+            tipo: "texto",
+            texto: "E um telefone com WhatsApp pra contato?",
+            placeholder: "(41) 9xxxx-xxxx"
+        }
+    ];
+
+    let etapaAtual = 0;
+    const respostas = {};
+    let iniciado = false;
+
+    /* --- Abrir / fechar painel --- */
+
+    btn.addEventListener("click", () => {
+
+        const abrindo = !painel.classList.contains("mostrar");
+
+        btn.classList.toggle("aberto", abrindo);
+        painel.classList.toggle("mostrar", abrindo);
+
+        if (abrindo && !iniciado) {
+            iniciado = true;
+            proximaPergunta();
+        }
+
+    });
+
+    botaoEncerrar?.addEventListener("click", () => {
+
+        etapaAtual = 0;
+        iniciado = false;
+
+        for (const chave in respostas) {
+            delete respostas[chave];
+        }
+
+        corpo.innerHTML = "";
+        limparRodape();
+
+        btn.classList.remove("aberto");
+        painel.classList.remove("mostrar");
+
+    });
+
+    /* --- Helpers de mensagem --- */
+
+    function scrollParaFinal() {
+        corpo.scrollTop = corpo.scrollHeight;
+    }
+
+    function mensagemBot(texto) {
+
+        const msg = document.createElement("div");
+        msg.className = "triagem-msg bot";
+        msg.textContent = texto;
+
+        corpo.appendChild(msg);
+        scrollParaFinal();
+
+    }
+
+    function mensagemUsuario(texto) {
+
+        const msg = document.createElement("div");
+        msg.className = "triagem-msg usuario";
+        msg.textContent = texto;
+
+        corpo.appendChild(msg);
+        scrollParaFinal();
+
+    }
+
+    function limparRodape() {
+        rodape.innerHTML = "";
+    }
+
+    /* --- Renderiza a pergunta atual no rodapé --- */
+
+    function proximaPergunta() {
+
+        if (etapaAtual >= perguntas.length) {
+            mostrarResumo();
+            return;
+        }
+
+        const pergunta = perguntas[etapaAtual];
+
+        mensagemBot(pergunta.texto);
+        limparRodape();
+
+        if (pergunta.tipo === "opcoes") {
+            renderizarOpcoes(pergunta);
+        } else {
+            renderizarInputTexto(pergunta);
+        }
+
+    }
+
+    function renderizarOpcoes(pergunta) {
+
+        const caixa = document.createElement("div");
+        caixa.className = "triagem-opcoes";
+
+        pergunta.opcoes.forEach(opcao => {
+
+            const botaoOpcao = document.createElement("button");
+            botaoOpcao.type = "button";
+            botaoOpcao.className = "triagem-opcao";
+            botaoOpcao.textContent = opcao;
+
+            botaoOpcao.addEventListener("click", () => {
+                responder(pergunta.chave, opcao);
+            });
+
+            caixa.appendChild(botaoOpcao);
+
+        });
+
+        rodape.appendChild(caixa);
+
+    }
+
+    function renderizarInputTexto(pergunta) {
+
+        const linha = document.createElement("div");
+        linha.className = "triagem-input-linha";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = pergunta.placeholder || "Digite sua resposta";
+
+        const botaoEnviar = document.createElement("button");
+        botaoEnviar.type = "button";
+        botaoEnviar.innerHTML = `<i class="fa-solid fa-arrow-up"></i>`;
+
+        function enviar() {
+
+            const valor = input.value.trim();
+            if (!valor) return;
+
+            responder(pergunta.chave, valor);
+
+        }
+
+        botaoEnviar.addEventListener("click", enviar);
+
+        input.addEventListener("keydown", e => {
+            if (e.key === "Enter") enviar();
+        });
+
+        linha.appendChild(input);
+        linha.appendChild(botaoEnviar);
+
+        rodape.appendChild(linha);
+
+        input.focus();
+
+    }
+
+    function responder(chave, valor) {
+
+        respostas[chave] = valor;
+
+        mensagemUsuario(valor);
+        limparRodape();
+
+        etapaAtual++;
+
+        setTimeout(proximaPergunta, 350);
+
+    }
+
+    /* --- Resumo final --- */
+
+    function mostrarResumo() {
+
+        const resumo = document.createElement("div");
+        resumo.className = "triagem-msg bot resumo";
+
+        resumo.innerHTML = `
+            <strong>Perfeito! Aqui está o resumo:</strong>
+            <ul>
+                <li><strong>Serviço:</strong> ${respostas.servico}</li>
+                <li><strong>Local:</strong> ${respostas.local}</li>
+                <li><strong>Urgência:</strong> ${respostas.urgencia}</li>
+                <li><strong>Nome:</strong> ${respostas.nome}</li>
+                <li><strong>Telefone:</strong> ${respostas.telefone}</li>
+            </ul>
+        `;
+
+        corpo.appendChild(resumo);
+        scrollParaFinal();
+
+        limparRodape();
+
+        const acoes = document.createElement("div");
+        acoes.className = "triagem-acoes-finais";
+
+        const botaoWhats = document.createElement("button");
+        botaoWhats.type = "button";
+        botaoWhats.className = "triagem-btn-whatsapp";
+        botaoWhats.innerHTML = `<i class="fa-brands fa-whatsapp"></i> Enviar no WhatsApp`;
+        botaoWhats.addEventListener("click", () => enviarWhatsapp(respostas));
+
+        const botaoEmail = document.createElement("button");
+        botaoEmail.type = "button";
+        botaoEmail.className = "triagem-btn-email";
+        botaoEmail.innerHTML = `<i class="fa-regular fa-envelope"></i> Enviar por e-mail`;
+        botaoEmail.addEventListener("click", () => enviarEmailTriagem(respostas, botaoEmail));
+
+        acoes.appendChild(botaoWhats);
+        acoes.appendChild(botaoEmail);
+
+        rodape.appendChild(acoes);
+
+    }
+
+    /* --- Envio via WhatsApp --- */
+
+    function enviarWhatsapp(dados) {
+
+        const texto =
+            `Olá! Vim pelo site e fiz uma pré-triagem:\n\n` +
+            `*Serviço:* ${dados.servico}\n` +
+            `*Local:* ${dados.local}\n` +
+            `*Urgência:* ${dados.urgencia}\n` +
+            `*Nome:* ${dados.nome}\n` +
+            `*Telefone:* ${dados.telefone}`;
+
+        const url = `https://wa.me/5541984501527?text=${encodeURIComponent(texto)}`;
+
+        window.open(url, "_blank");
+
+    }
+
+    function enviarEmailTriagem(dados, botao) {
+
+        if (!window.emailjs) {
+            alert("Não foi possível enviar o e-mail agora. Tenta pelo WhatsApp.");
+            return;
+        }
+
+        const textoOriginal = botao.innerHTML;
+
+        botao.disabled = true;
+        botao.innerHTML = "Enviando...";
+
+        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+            servico: dados.servico,
+            local: dados.local,
+            urgencia: dados.urgencia,
+            nome: dados.nome,
+            telefone: dados.telefone
+        })
+        .then(() => {
+
+            botao.innerHTML = "Enviado! ✓";
+
+        })
+        .catch(erro => {
+
+            console.error("Erro ao enviar e-mail:", erro);
+
+            botao.disabled = false;
+            botao.innerHTML = textoOriginal;
+
+            alert("Não deu pra enviar o e-mail agora. Tenta pelo WhatsApp.");
+
+        });
+
+    }
+
+}
+
 
 /* ==========================================================
    INICIALIZAÇÃO
@@ -570,6 +877,8 @@ function init() {
     initCounter();
 
     initCarrossel();
+
+    initTriagem();
 
     window.addEventListener(
 
