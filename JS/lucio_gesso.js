@@ -21,6 +21,9 @@ if (window.emailjs) {
    CONFIGURAÇÕES
 ========================================================== */
 
+const prefersReducedMotion =
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const CONFIG = {
 
     scrollOffset: 120,
@@ -140,12 +143,74 @@ function updateMenu() {
 }
 
 /* ==========================================================
+   MENU MOBILE (hambúrguer)
+========================================================== */
+
+function initMobileMenu() {
+
+    const toggle = document.getElementById("menuToggle");
+    const menu = document.getElementById("menuPrincipal");
+
+    if (!toggle || !menu) return;
+
+    const breakpoint = window.matchMedia("(max-width: 960px)");
+
+    function abrir() {
+        menu.classList.add("aberto");
+        toggle.classList.add("aberto");
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.setAttribute("aria-label", "Fechar menu");
+    }
+
+    function fechar(devolverFoco = false) {
+        menu.classList.remove("aberto");
+        toggle.classList.remove("aberto");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Abrir menu");
+        if (devolverFoco) toggle.focus();
+    }
+
+    toggle.addEventListener("click", () => {
+        menu.classList.contains("aberto") ? fechar() : abrir();
+    });
+
+    /* Fecha ao escolher um link */
+    menu.addEventListener("click", (event) => {
+        if (event.target.closest("a")) fechar();
+    });
+
+    /* Esc fecha e devolve o foco ao botão */
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menu.classList.contains("aberto")) {
+            fechar(true);
+        }
+    });
+
+    /* Clique/toque fora do cabeçalho fecha */
+    document.addEventListener("click", (event) => {
+        if (
+            menu.classList.contains("aberto") &&
+            !event.target.closest("header")
+        ) {
+            fechar();
+        }
+    });
+
+    /* Ao voltar para o layout de desktop, reseta o estado */
+    breakpoint.addEventListener("change", (event) => {
+        if (!event.matches) fechar();
+    });
+
+}
+
+
+/* ==========================================================
    PARALLAX
 ========================================================== */
 
 function updateParallax() {
 
-    if (!elements.heroImagem) return;
+    if (!elements.heroImagem || prefersReducedMotion) return;
 
     elements.heroImagem.style.transform =
 
@@ -566,6 +631,7 @@ function initCarrossel() {
     /* Autoplay */
     function iniciarAutoplay() {
         clearInterval(autoplay);
+        if (prefersReducedMotion) return;
         autoplay = setInterval(proximo, intervalo);
     }
 
@@ -945,6 +1011,8 @@ function initTriagem() {
 function init() {
 
     initHero();
+
+    initMobileMenu();
 
     initCards();
 

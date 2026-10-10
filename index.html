@@ -3,14 +3,14 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 
     <title>Lucio Gesso | Gesso e Drywall</title>
 
     <meta name="description"
         content="Especialistas em gesso, drywall, sancas, forros e acabamentos. Solicite seu orçamento.">
 
-    <link rel="stylesheet" href="css/lucio_gesso.css">
+    <link rel="stylesheet" href="CSS/lucio_gesso.css">
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
@@ -30,13 +30,13 @@
 
                 <a href="#inicio">
 
-                    <img src="assets/IMG/Logo.svg" alt="Logo Lucio Gesso">
+                    <img src="assets/IMG/logo.svg" alt="Logo Lucio Gesso" width="170" height="113">
 
                 </a>
 
             </div>
 
-            <nav>
+            <nav id="menuPrincipal" aria-label="Menu principal">
 
                 <ul>
 
@@ -60,16 +60,30 @@
                         <a href="#contato">Contato</a>
                     </li>
 
+                    <!-- Só aparece no menu mobile (o botão do cabeçalho some em telas muito pequenas) -->
+                    <li class="nav-cta">
+                        <a href="https://wa.me/5541984501527?text=Olá!%20Gostaria%20de%20solicitar%20um%20orçamento."
+                            target="_blank" rel="noopener noreferrer">
+                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                            Solicitar orçamento
+                        </a>
+                    </li>
+
                 </ul>
 
             </nav>
 
             <a href="https://wa.me/5541984501527?text=Olá!%20Gostaria%20de%20solicitar%20um%20orçamento."
-                class="btn-header" target="_blank">
+                class="btn-header" target="_blank" rel="noopener noreferrer">
 
                 Solicitar orçamento
 
             </a>
+
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu"
+                aria-expanded="false" aria-controls="menuPrincipal">
+                <span class="menu-toggle-barras" aria-hidden="true"></span>
+            </button>
 
         </div>
 
@@ -87,7 +101,7 @@
 
             <!-- Imagem de fundo do ambiente -->
             <img src="assets/IMG/8.png" alt="Ambiente com acabamento em gesso e iluminação"
-                class="hero-imagem">
+                class="hero-imagem" width="736" height="921" fetchpriority="high">
 
             <div class="container">
 
@@ -253,27 +267,27 @@
                         <div class="carrossel-track">
 
                             <div class="carrossel-slide">
-                                <img src="assets/IMG/1.png" alt="Trabalho realizado em gesso">
+                                <img src="assets/IMG/1.png" alt="Trabalho realizado em gesso" width="736" height="982">
                             </div>
 
                             <div class="carrossel-slide">
-                                <img src="assets/IMG/2.png" alt="Trabalho realizado em gesso">
+                                <img src="assets/IMG/2.png" alt="Trabalho realizado em gesso" width="474" height="845">
                             </div>
 
                             <div class="carrossel-slide">
-                                <img src="assets/IMG/3.png" alt="Trabalho realizado em gesso">
+                                <img src="assets/IMG/3.png" alt="Trabalho realizado em gesso" width="736" height="981">
                             </div>
 
                             <div class="carrossel-slide">
-                                <img src="assets/IMG/4.png" alt="Serviço de drywall realizado">
+                                <img src="assets/IMG/4.png" alt="Serviço de drywall realizado" width="736" height="1308">
                             </div>
 
                             <div class="carrossel-slide">
-                                <img src="assets/IMG/5.png" alt="Acabamento em gesso">
+                                <img src="assets/IMG/5.png" alt="Acabamento em gesso" width="736" height="981">
                             </div>
 
                             <div class="carrossel-slide">
-                                <img src="assets/IMG/6.png" alt="Projeto realizado pela Lucio Gesso">
+                                <img src="assets/IMG/6.png" alt="Projeto realizado pela Lucio Gesso" width="540" height="960">
                             </div>
 
                         </div>
@@ -325,7 +339,7 @@
 
 
                 <a href="https://wa.me/5541984501527?text=Olá!%20Gostaria%20de%20solicitar%20um%20orçamento."
-                    class="btn-principal" target="_blank">
+                    class="btn-principal" target="_blank" rel="noopener noreferrer">
 
                     <i class="fa-brands fa-whatsapp"></i>
 
@@ -351,7 +365,7 @@
 
             <div class="footer-brand">
 
-                <img src="assets/IMG/ChatGPT Image 17 de jul. de 2026, 17_21_37.svg" alt="Logo Lucio Gesso">
+                <img src="assets/IMG/logo.svg" alt="Logo Lucio Gesso" width="170" height="113">
 
                 <p>
 
@@ -441,7 +455,7 @@
                 </h3>
 
 
-                <a href="https://wa.me/5541984501527" target="_blank">
+                <a href="https://wa.me/5541984501527" target="_blank" rel="noopener noreferrer">
 
                     <i class="fa-brands fa-whatsapp"></i>
 
@@ -450,7 +464,7 @@
                 </a>
 
 
-                <a href="https://www.instagram.com/luci.ogesso/" target="_blank">
+                <a href="https://www.instagram.com/luci.ogesso/" target="_blank" rel="noopener noreferrer">
 
                     <i class="fa-brands fa-instagram"></i>
 
@@ -497,7 +511,7 @@
 
     <!-- ================= PAINEL DE TRIAGEM ================= -->
 
-    <div class="triagem-painel" id="triagemPainel">
+    <div class="triagem-painel" id="triagemPainel" role="dialog" aria-label="Atendimento rápido">
 
         <div class="triagem-header">
 
@@ -506,7 +520,7 @@
                 <span>Atendimento rápido</span>
             </div>
 
-            <button type="button" class="triagem-encerrar" id="triagemEncerrar" title="Encerrar atendimento">
+            <button type="button" class="triagem-encerrar" id="triagemEncerrar" title="Encerrar atendimento" aria-label="Encerrar atendimento">
 
                 <i class="fa-solid fa-xmark"></i>
                 Encerrar

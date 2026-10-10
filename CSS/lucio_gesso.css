@@ -10,6 +10,17 @@
 
 html {
     scroll-behavior: smooth;
+
+    /* Compensa o cabeçalho fixo ao navegar pelos links âncora */
+    scroll-padding-top: var(--header-h);
+
+    -webkit-text-size-adjust: 100%;
+}
+
+img,
+svg,
+video {
+    max-width: 100%;
 }
 
 body {
@@ -28,16 +39,20 @@ body {
     --branco: #ffffff;
     --fundo: #f7f7f5;
     --cinza-claro: #eeeeeb;
-    --cinza: #777777;
+    --cinza: #666666;           /* contraste AA sobre o fundo claro */
     --grafite: #222222;
     --preto: #111111;
     --dourado: #b79b67;
     --dourado-hover: #9e814d;
+    --dourado-texto: #84693a;   /* dourado escuro p/ texto pequeno (contraste AA) */
 
     --sombra:
         0 15px 40px rgba(0, 0, 0, 0.08);
 
     --transicao: 0.3s ease;
+
+    --header-h: 114px;          /* logo 170px (113px de altura) + borda */
+    --gap-cards: 22px;
 }
 
 
@@ -86,13 +101,21 @@ header .container {
     align-items: center;
     justify-content: space-between;
 
-    gap: 40px;
+    gap: clamp(16px, 2vw, 40px);
 }
 
 
 /* =========================
    LOGO
 ========================= */
+
+.logo {
+    flex-shrink: 0;
+}
+
+.logo a {
+    display: block;
+}
 
 .logo img {
     width: 170px;
@@ -111,7 +134,7 @@ nav ul {
     display: flex;
     align-items: center;
 
-    gap: 32px;
+    gap: clamp(18px, 2.4vw, 32px);
 }
 
 nav a {
@@ -152,7 +175,7 @@ nav a:hover::after {
 }
 
 nav a.active {
-    color: var(--dourado);
+    color: var(--dourado-texto);
 }
 
 nav a.active::after {
@@ -173,7 +196,10 @@ nav a.active::after {
 
     gap: 9px;
 
+    min-height: 46px;
     padding: 13px 24px;
+
+    max-width: 100%;
 
     border-radius: 5px;
 
@@ -185,19 +211,35 @@ nav a.active::after {
 
     font-size: 14px;
     font-weight: 600;
+    line-height: 1.3;
+
+    text-align: center;
 
     transition: var(--transicao);
+}
+
+.btn-header {
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .btn-header:hover,
 .btn-principal:hover {
     background: var(--dourado);
+}
 
-    transform: translateY(-3px);
+/* Elevação só onde existe hover real (evita "hover preso" no toque) */
+@media (hover: hover) {
 
-    box-shadow:
-        0 8px 20px
-        rgba(183, 155, 103, 0.25);
+    .btn-header:hover,
+    .btn-principal:hover {
+        transform: translateY(-3px);
+
+        box-shadow:
+            0 8px 20px
+            rgba(183, 155, 103, 0.25);
+    }
+
 }
 
 .btn-principal i {
@@ -207,33 +249,72 @@ nav a.active::after {
 
 /* =========================
    HERO
+   (imagem de fundo + degradê; uma única definição)
 ========================= */
 
 #inicio {
-    min-height: 680px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-height: 620px;
 
     display: flex;
     align-items: center;
 
     padding: 80px 0;
 
-    background:
-        linear-gradient(
-            90deg,
-            rgba(247, 247, 245, 1) 0%,
-            rgba(247, 247, 245, 0.94) 45%,
-            rgba(247, 247, 245, 0.2) 100%
-        );
+    background: #f7f7f5;
 }
 
 #inicio .container {
+    position: relative;
+    z-index: 2;
+
     display: grid;
-
-    grid-template-columns: 1fr 1fr;
-
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-
     gap: 70px;
+}
+
+/* Imagem de fundo (estende-se acima do hero para o parallax não deixar vão) */
+#inicio .hero-imagem {
+    position: absolute;
+    top: -140px;
+    right: 0;
+
+    width: 70%;
+    height: calc(100% + 140px);
+
+    object-fit: cover;
+    object-position: center;
+
+    z-index: 0;
+    opacity: 1;
+
+    will-change: transform;
+
+    transition: opacity .8s ease;
+}
+
+/* Degradê claro à esquerda, imagem visível à direita */
+#inicio::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        90deg,
+        #f7f7f5 0%,
+        #f7f7f5 25%,
+        rgba(247, 247, 245, 0.95) 38%,
+        rgba(247, 247, 245, 0.75) 50%,
+        rgba(247, 247, 245, 0.35) 65%,
+        rgba(247, 247, 245, 0) 82%
+    );
+
+    z-index: 1;
+    pointer-events: none;
 }
 
 
@@ -250,13 +331,15 @@ nav a.active::after {
 
     color: var(--preto);
 
-    font-size: clamp(42px, 5vw, 68px);
+    font-size: clamp(2rem, 1.1rem + 4.2vw, 4.25rem);
 
     line-height: 1.08;
 
     font-weight: 700;
 
-    letter-spacing: -2px;
+    letter-spacing: -0.03em;
+
+    overflow-wrap: break-word;
 }
 
 .hero-texto h1::after {
@@ -279,49 +362,7 @@ nav a.active::after {
 
     color: var(--cinza);
 
-    font-size: 18px;
-}
-
-
-/* =========================
-   IMAGEM HERO
-========================= */
-
-.hero-imagem {
-    position: relative;
-}
-
-.hero-imagem::before {
-    content: "";
-
-    position: absolute;
-
-    top: 25px;
-    right: -20px;
-
-    width: 100%;
-    height: 100%;
-
-    border: 2px solid var(--dourado);
-
-    border-radius: 8px;
-
-    z-index: 0;
-}
-
-.hero-imagem img {
-    position: relative;
-
-    z-index: 1;
-
-    width: 100%;
-    height: 460px;
-
-    object-fit: cover;
-
-    border-radius: 8px;
-
-    box-shadow: var(--sombra);
+    font-size: clamp(16px, 1.4vw + 10px, 18px);
 }
 
 
@@ -330,19 +371,23 @@ nav a.active::after {
 ========================= */
 
 section {
-    padding: 100px 0;
+    padding: clamp(56px, 8vw, 100px) 0;
 }
 
 section h2 {
-    margin-bottom: 50px;
+    margin-bottom: clamp(32px, 5vw, 50px);
 
     color: var(--preto);
 
-    font-size: 38px;
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.375rem);
+
+    line-height: 1.2;
 
     text-align: center;
 
-    letter-spacing: -1px;
+    letter-spacing: -0.03em;
+
+    overflow-wrap: break-word;
 }
 
 section h2::after {
@@ -367,15 +412,20 @@ section h2::after {
     background: var(--branco);
 }
 
+/* Flex centralizado: com 5 cards a última linha fica centralizada
+   (3 + 2 no desktop, 2 + 2 + 1 no tablet, 1 por linha no celular) */
 .cards {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
 
-    grid-template-columns: repeat(4, 1fr);
-
-    gap: 22px;
+    gap: var(--gap-cards);
 }
 
 .card {
+    flex: 0 1 calc((100% - 2 * var(--gap-cards)) / 3);
+
+    min-width: 0;
     min-height: 240px;
 
     padding: 32px 26px;
@@ -390,13 +440,19 @@ section h2::after {
 }
 
 .card:hover {
-    transform: translateY(-8px);
-
     background: var(--branco);
 
     border-color: var(--dourado);
 
     box-shadow: var(--sombra);
+}
+
+@media (hover: hover) {
+
+    .card.mostrar:hover {
+        transform: translateY(-8px);
+    }
+
 }
 
 .card h3 {
@@ -405,6 +461,8 @@ section h2::after {
     color: var(--grafite);
 
     font-size: 21px;
+
+    overflow-wrap: break-word;
 }
 
 .card h3::before {
@@ -442,7 +500,7 @@ section h2::after {
 #sobre p {
     color: var(--cinza);
 
-    font-size: 18px;
+    font-size: clamp(16px, 1.4vw + 10px, 18px);
 
     text-align: center;
 }
@@ -494,6 +552,8 @@ section h2::after {
     margin-top: 25px;
 
     background: var(--dourado);
+
+    color: var(--preto);
 }
 
 #contato .btn-principal:hover {
@@ -518,12 +578,13 @@ section h2::after {
 .footer-content {
     display: grid;
 
+    /* minmax(0, …) permite que as colunas encolham sem estourar a tela */
     grid-template-columns:
-        1.5fr
-        1fr
-        1fr
-        1fr
-        1.4fr;
+        minmax(0, 1.5fr)
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        minmax(0, 1.4fr);
 
     gap: 35px;
 
@@ -540,6 +601,9 @@ section h2::after {
     height: auto;
 
     margin-bottom: 20px;
+
+    /* o arquivo do logo tem fundo branco: cantos arredondados o tornam um "selo" no rodapé escuro */
+    border-radius: 8px;
 }
 
 .footer-brand p {
@@ -614,6 +678,8 @@ section h2::after {
     align-items: flex-start;
 
     gap: 10px;
+
+    overflow-wrap: anywhere;
 
     margin-bottom: 15px;
 
@@ -763,6 +829,7 @@ section h2::after {
 
     height: 500px;
     max-height: calc(100vh - 140px);
+    max-height: calc(100dvh - 140px);
 
     display: flex;
     flex-direction: column;
@@ -878,6 +945,8 @@ section h2::after {
 .triagem-msg {
     max-width: 82%;
 
+    overflow-wrap: anywhere;
+
     padding: 10px 14px;
 
     border-radius: 14px;
@@ -906,7 +975,7 @@ section h2::after {
 
     background: var(--dourado);
 
-    color: var(--branco);
+    color: var(--preto);
 
     border-bottom-right-radius: 4px;
 }
@@ -1090,21 +1159,6 @@ section h2::after {
 }
 
 
-/* Responsivo */
-@media (max-width: 480px) {
-
-    .triagem-painel {
-        right: 15px;
-        left: 15px;
-
-        width: auto;
-
-        bottom: 90px;
-    }
-
-}
-
-
 /* =========================
    ANIMAÇÕES DE ENTRADA
 ========================= */
@@ -1177,11 +1231,13 @@ img.imagem-visivel {
     width: 55px;
     height: 55px;
 
-    border: none;
     border-radius: 50%;
 
     background: var(--grafite);
     color: #fff;
+
+    /* borda sutil: o botão continua visível sobre o rodapé escuro */
+    border: 1px solid rgba(255, 255, 255, 0.25);
 
     cursor: pointer;
 
@@ -1236,6 +1292,8 @@ img.imagem-visivel {
     width: 100%;
     overflow: hidden;
     padding: 20px 0;
+
+    touch-action: pan-y;
 }
 
 /* Viewport vertical — combina com fotos de celular */
@@ -1349,6 +1407,7 @@ img.imagem-visivel {
 }
 
 .carrossel-indicador {
+    position: relative;
     width: 8px;
     height: 8px;
     border: none;
@@ -1356,6 +1415,12 @@ img.imagem-visivel {
     background: #cfcfcf;
     cursor: pointer;
     transition: var(--transicao);
+}
+
+.carrossel-indicador::after {
+    content: "";
+    position: absolute;
+    inset: -12px -5px;
 }
 
 .carrossel-indicador.ativo {
@@ -1403,136 +1468,476 @@ img.imagem-visivel {
     }
 }
 
-/* ================= HERO COM IMAGEM E DEGRADÊ ================= */
 
-#inicio {
+/* ==========================================================
+   ACESSIBILIDADE
+========================================================== */
+
+:focus-visible {
+    outline: 3px solid var(--dourado-hover);
+    outline-offset: 3px;
+}
+
+.footer :focus-visible,
+#contato :focus-visible,
+.triagem-header :focus-visible {
+    outline-color: #e2c98f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+
+/* ==========================================================
+   MENU MOBILE (botão hambúrguer)
+========================================================== */
+
+.menu-toggle {
+    display: none;
+
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    min-height: 620px;
-    display: flex;
-    align-items: center;
-    background: #f7f7f5;
+
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    border: 1px solid #e1e1dc;
+    border-radius: 8px;
+
+    background: var(--branco);
+
+    cursor: pointer;
+
+    transition: var(--transicao);
 }
 
-/* Imagem de fundo */
-#inicio .hero-imagem {
+.menu-toggle:hover {
+    border-color: var(--dourado);
+}
+
+.menu-toggle-barras,
+.menu-toggle-barras::before,
+.menu-toggle-barras::after {
     position: absolute;
-    top: 0;
-    right: 0;
 
-    width: 70%;
-    height: 100%;
+    width: 22px;
+    height: 2px;
 
-    object-fit: cover;
-    object-position: center;
+    border-radius: 2px;
 
-    z-index: -1;
-    opacity: 0;
+    background: var(--grafite);
 
-    transition: opacity 0.8s ease;
+    transition:
+        transform .3s ease,
+        background .2s ease,
+        top .3s ease;
 }
 
-/* Exibe a imagem após o carregamento */
-#inicio .hero-imagem.mostrar {
-    opacity: 1;
+.menu-toggle-barras {
+    top: 50%;
+    left: 50%;
+
+    margin: -1px 0 0 -11px;
 }
 
-/* Degradê claro à esquerda e imagem visível à direita */
-#inicio::before {
+.menu-toggle-barras::before,
+.menu-toggle-barras::after {
     content: "";
-    position: absolute;
-    inset: 0;
 
-    background: linear-gradient(
-        90deg,
-        #f7f7f5 0%,
-        #f7f7f5 28%,
-        rgba(247, 247, 245, 0.95) 42%,
-        rgba(247, 247, 245, 0.70) 55%,
-        rgba(247, 247, 245, 0.20) 75%,
-        rgba(247, 247, 245, 0) 100%
-    );
-
-    z-index: -1;
-    pointer-events: none;
+    left: 0;
 }
 
-/* Texto e botão acima do fundo */
-#inicio .container {
-    position: relative;
-    z-index: 1;
-    width: 100%;
+.menu-toggle-barras::before {
+    top: -7px;
 }
 
-#inicio .hero-texto {
-    max-width: 560px;
+.menu-toggle-barras::after {
+    top: 7px;
 }
 
-/* Ajustes para celular */
-@media (max-width: 768px) {
+.menu-toggle.aberto .menu-toggle-barras {
+    background: transparent;
+}
+
+.menu-toggle.aberto .menu-toggle-barras::before {
+    top: 0;
+    transform: rotate(45deg);
+}
+
+.menu-toggle.aberto .menu-toggle-barras::after {
+    top: 0;
+    transform: rotate(-45deg);
+}
+
+/* CTA dentro do menu: só no celular */
+nav .nav-cta {
+    display: none;
+}
+
+
+/* ==========================================================
+   RESPONSIVO
+   Pontos de quebra definidos pelo comportamento real do layout:
+   1100 → rodapé | 960 → menu, hero e cards | 600 → celular
+========================================================== */
+
+/* ---------- Notebooks pequenos / tablets paisagem ---------- */
+@media (max-width: 1100px) {
+
+    .footer-content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 40px 35px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-brand p {
+        max-width: 420px;
+    }
+
+}
+
+
+/* ---------- Tablets e abaixo ---------- */
+@media (max-width: 960px) {
+
+    :root {
+        --header-h: 74px;
+    }
+
+    /* Cabeçalho + menu recolhível */
+
+    header .container {
+        min-height: var(--header-h);
+    }
+
+    .logo img {
+        width: 110px;
+    }
+
+    .btn-header {
+        margin-left: auto;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    nav {
+        position: absolute;
+
+        top: 100%;
+        left: 0;
+        right: 0;
+
+        max-height: calc(100vh - var(--header-h));
+        max-height: calc(100dvh - var(--header-h));
+
+        overflow-y: auto;
+
+        background: rgba(255, 255, 255, 0.98);
+
+        border-bottom: 1px solid #e8e8e5;
+
+        box-shadow: 0 18px 30px rgba(0, 0, 0, 0.08);
+
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+
+        transition:
+            opacity .25s ease,
+            transform .25s ease,
+            visibility .25s ease;
+    }
+
+    nav.aberto {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    nav ul {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 0;
+
+        width: 90%;
+        max-width: 1200px;
+
+        margin: 0 auto;
+        padding: 6px 0 16px;
+    }
+
+    nav li + li {
+        border-top: 1px solid #efefec;
+    }
+
+    nav a {
+        display: block;
+
+        padding: 15px 4px;
+
+        font-size: 16px;
+    }
+
+    nav a::after {
+        display: none;
+    }
+
+    nav a.active {
+        font-weight: 700;
+    }
+
+    /* Hero: imagem de fundo ocupa a largura toda, texto em coluna única */
+
     #inicio {
-        min-height: 600px;
+        min-height: 560px;
+
+        padding: 56px 0;
+    }
+
+    #inicio .container {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     #inicio .hero-imagem {
         width: 100%;
-        object-position: center;
     }
 
     #inicio::before {
         background: linear-gradient(
             180deg,
-            rgba(247, 247, 245, 0.96) 0%,
-            rgba(247, 247, 245, 0.88) 55%,
-            rgba(247, 247, 245, 0.45) 100%
+            rgba(247, 247, 245, 0.97) 0%,
+            rgba(247, 247, 245, 0.90) 55%,
+            rgba(247, 247, 245, 0.50) 100%
         );
     }
 
-    #inicio .hero-texto {
+    .hero-texto {
         max-width: 100%;
     }
+
+    /* Cards: 2 por linha */
+
+    .card {
+        flex-basis: calc((100% - var(--gap-cards)) / 2);
+    }
+
 }
 
-/* Ajuste das camadas do hero */
-#inicio {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background: #f7f7f5;
+
+/* ---------- Celulares ---------- */
+@media (max-width: 600px) {
+
+    :root {
+        --gap-cards: 16px;
+    }
+
+    /* O botão do cabeçalho passa a existir dentro do menu */
+
+    .btn-header {
+        display: none;
+    }
+
+    .menu-toggle {
+        margin-left: auto;
+    }
+
+    nav .nav-cta {
+        display: block;
+
+        padding: 12px 0 0;
+
+        border-top: none;
+    }
+
+    nav .nav-cta a {
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 9px;
+
+        min-height: 48px;
+        padding: 13px 24px;
+
+        border-radius: 5px;
+
+        background: var(--grafite);
+
+        color: var(--branco);
+
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    nav .nav-cta a:hover {
+        background: var(--dourado);
+
+        color: var(--preto);
+    }
+
+    /* Botões de chamada ocupam a largura útil */
+
+    .btn-principal {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    #inicio {
+        min-height: 520px;
+    }
+
+    /* Cards em coluna única */
+
+    .card {
+        flex-basis: 100%;
+
+        min-height: 0;
+
+        padding: 26px 22px;
+    }
+
+    .card h3 {
+        font-size: 20px;
+    }
+
+    /* Rodapé em coluna única */
+
+    .footer {
+        padding-top: 48px;
+    }
+
+    .footer-content {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 32px;
+    }
+
+    .footer h3 {
+        margin-bottom: 16px;
+    }
+
+    .footer-bottom {
+        margin-top: 32px;
+    }
+
+    /* Botões flutuantes */
+
+    .triagem-btn {
+        right: 16px;
+        bottom: 16px;
+
+        width: 56px;
+        height: 56px;
+    }
+
+    .btn-topo {
+        right: 16px;
+        bottom: 84px;
+
+        width: 48px;
+        height: 48px;
+    }
+
+    /* Painel de triagem: quase tela cheia, acima do botão flutuante */
+
+    .triagem-painel {
+        right: 12px;
+        left: 12px;
+        bottom: 84px;
+
+        width: auto;
+        max-width: none;
+
+        height: 520px;
+        max-height: calc(100vh - 100px);
+        max-height: calc(100dvh - 100px);
+    }
+
+    .triagem-header {
+        padding: 14px 16px;
+    }
+
+    .triagem-encerrar {
+        min-height: 40px;
+
+        padding: 8px 14px;
+    }
+
+    .triagem-corpo {
+        padding: 14px;
+    }
+
+    .triagem-msg {
+        max-width: 88%;
+    }
+
+    .triagem-opcao {
+        min-height: 44px;
+
+        padding: 10px 16px;
+    }
+
+    /* 16px evita o zoom automático do iOS ao focar o campo */
+
+    .triagem-input-linha input {
+        min-height: 44px;
+
+        font-size: 16px;
+    }
+
+    .triagem-input-linha button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .triagem-acoes-finais button {
+        min-height: 46px;
+    }
+
+    .carrossel-btn {
+        width: 40px;
+        height: 40px;
+    }
+
 }
 
-#inicio .hero-imagem {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 70%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    z-index: 0;
-    opacity: 1;
-}
 
-/* Degradê que mistura o fundo claro com a imagem */
-#inicio::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        90deg,
-        #f7f7f5 0%,
-        #f7f7f5 25%,
-        rgba(247, 247, 245, 0.95) 38%,
-        rgba(247, 247, 245, 0.75) 50%,
-        rgba(247, 247, 245, 0.35) 65%,
-        rgba(247, 247, 245, 0) 82%
-    );
-    z-index: 1;
-    pointer-events: none;
-}
+/* ---------- Celulares muito pequenos (≤ 360px) ---------- */
+@media (max-width: 360px) {
 
-#inicio .container {
-    position: relative;
-    z-index: 2;
+    .container {
+        width: 92%;
+    }
+
+    .card {
+        padding: 22px 18px;
+    }
+
+    .triagem-painel {
+        right: 8px;
+        left: 8px;
+    }
+
 }
