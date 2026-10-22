@@ -1,0 +1,26 @@
+# Dependências e builds
+node_modules/
+.netlify/
+dist/
+
+# Segredos e configuração local — NUNCA versionar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs e temporários
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+coverage/
+test-results/
+playwright-report/
+
+# Editores / ambientes virtuais
+.vscode/
+.idea/
+.venv/
+venv/

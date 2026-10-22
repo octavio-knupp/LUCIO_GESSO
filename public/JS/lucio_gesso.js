@@ -1,14 +1,17 @@
 /* ==========================================================
-   EMAILJS
+   IMPORTAÇÕES
+   (este arquivo é carregado como módulo: <script type="module">)
 ========================================================== */
 
-const EMAILJS_PUBLIC_KEY = "fN_DT1-uZYaRZl5Al";
-const EMAILJS_SERVICE_ID = "service_ux5py0f";
-const EMAILJS_TEMPLATE_ID = "template_zsgwjb6";
-
-if (window.emailjs) {
-    emailjs.init(EMAILJS_PUBLIC_KEY);
-}
+import {
+    SERVICOS,
+    URGENCIAS,
+    LIMITES,
+    validarNome,
+    validarLocal,
+    validarTelefone
+} from "./triagem-validacao.mjs";
+import { montarUrlWhatsapp } from "./triagem-whatsapp.mjs";
 
 
 /* ==========================================================
@@ -403,8 +406,11 @@ function initBackToTop() {
 
     button.className = "btn-topo";
 
-    button.innerHTML =
-        `<i class="fa-solid fa-chevron-up"></i>`;
+    button.type = "button";
+
+    button.setAttribute("aria-label", "Voltar ao topo");
+
+    button.appendChild(criarIcone("chevron-up"));
 
     document.body.appendChild(button);
 
@@ -487,7 +493,7 @@ function initCarrossel() {
     const intervalo = 5000;
 
     /* Limpa indicadores anteriores */
-    indicadoresBox.innerHTML = "";
+    indicadoresBox.replaceChildren();
 
     /* Clona a última imagem para o início */
     const cloneUltimo = slidesOriginais[total - 1].cloneNode(true);
@@ -683,14 +689,70 @@ function initCarrossel() {
         iniciarAutoplay();
     });
 
+    /* Acessibilidade: região nomeada, slides identificados, pausa e teclado */
+    carrossel.setAttribute("role", "region");
+    carrossel.setAttribute("aria-roledescription", "carrossel");
+    carrossel.setAttribute("aria-label", "Fotos de trabalhos realizados");
+
+    slidesOriginais.forEach((slide, i) => {
+        slide.setAttribute("role", "group");
+        slide.setAttribute("aria-roledescription", "slide");
+        slide.setAttribute("aria-label", `${i + 1} de ${total}`);
+    });
+
+    /* Pausa enquanto há foco dentro do carrossel e quando a aba fica oculta */
+    carrossel.addEventListener("focusin", () => clearInterval(autoplay));
+    carrossel.addEventListener("focusout", iniciarAutoplay);
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) clearInterval(autoplay);
+        else iniciarAutoplay();
+    });
+
+    carrossel.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") { proximo(); reiniciarAutoplay(); }
+        if (event.key === "ArrowLeft") { anterior(); reiniciarAutoplay(); }
+    });
+
     /* Inicia na primeira imagem original */
     atualizar(false);
 
 }
 
 /* ==========================================================
-   TRIAGEM / PRÉ-ATENDIMENTO
+   TRIAGEM / PRÉ-ATENDIMENTO (exclusivamente via WhatsApp)
+
+   Segurança:
+   - Nada do que o visitante digita é interpretado como HTML:
+     todo texto entra no DOM por textContent / nós de texto.
+   - Os dados só existem na página. Nenhuma requisição é feita ao
+     servidor: ao final, o site abre um link wa.me com o texto já
+     preenchido e quem confirma o envio é o próprio visitante.
+   - A validação garante o formato do texto (nome, local, telefone)
+     e evita mensagens quebradas; ela NÃO é uma barreira de segurança
+     (o navegador está sob controle do visitante).
 ========================================================== */
+
+
+const NS_SVG = "http://www.w3.org/2000/svg";
+
+function criarIcone(nome) {
+    const svg = document.createElementNS(NS_SVG, "svg");
+    svg.setAttribute("class", "icone");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const uso = document.createElementNS(NS_SVG, "use");
+    uso.setAttribute("href", `assets/icons.svg#${nome}`);
+    svg.appendChild(uso);
+    return svg;
+}
+
+function criarElemento(tag, classe, texto) {
+    const elemento = document.createElement(tag);
+    if (classe) elemento.className = classe;
+    if (texto !== undefined) elemento.textContent = texto;
+    return elemento;
+}
 
 function initTriagem() {
 
@@ -700,7 +762,7 @@ function initTriagem() {
     const rodape = document.getElementById("triagemRodape");
     const botaoEncerrar = document.getElementById("triagemEncerrar");
 
-    if (!btn || !painel) return;
+    if (!btn || !painel || !corpo || !rodape) return;
 
     /* Perguntas do fluxo guiado, em ordem */
     const perguntas = [
@@ -708,101 +770,146 @@ function initTriagem() {
             chave: "servico",
             tipo: "opcoes",
             texto: "Oi! 👋 Sou o assistente da Lucio Gesso. Vamos fazer um pré-atendimento rápido. Qual serviço você precisa?",
-            opcoes: ["Forro de Gesso", "Rebaixamento de Teto", "Drywall", "Sancas", "Molduras", "Outro"]
+            opcoes: SERVICOS
         },
         {
             chave: "local",
             tipo: "texto",
             texto: "Legal! Em qual bairro ou cidade fica o local do serviço?",
-            placeholder: "Ex: Água Verde, Curitiba"
+            placeholder: "Ex: Água Verde, Curitiba",
+            validar: validarLocal,
+            maxLength: LIMITES.local.max,
+            autocomplete: "off"
         },
         {
             chave: "urgencia",
             tipo: "opcoes",
             texto: "Qual a urgência do serviço?",
-            opcoes: ["É urgente", "Nas próximas semanas", "Só pesquisando preços"]
+            opcoes: URGENCIAS
         },
         {
             chave: "nome",
             tipo: "texto",
             texto: "Perfeito. Qual o seu nome?",
-            placeholder: "Seu nome"
+            placeholder: "Seu nome",
+            validar: validarNome,
+            maxLength: LIMITES.nome.max,
+            autocomplete: "name"
         },
         {
             chave: "telefone",
             tipo: "texto",
             texto: "E um telefone com WhatsApp pra contato?",
-            placeholder: "(41) 9xxxx-xxxx"
+            placeholder: "(41) 9xxxx-xxxx",
+            validar: validarTelefone,
+            maxLength: LIMITES.telefone.max,
+            autocomplete: "tel",
+            inputMode: "tel"
         }
     ];
 
     let etapaAtual = 0;
     const respostas = {};
     let iniciado = false;
+    let temporizadorPergunta = null;
 
-    /* --- Abrir / fechar painel --- */
+    /* --- Abrir / fechar painel (com foco e estados ARIA) --- */
 
-    btn.addEventListener("click", () => {
+    function painelAberto() {
+        return painel.classList.contains("mostrar");
+    }
 
-        const abrindo = !painel.classList.contains("mostrar");
+    function abrirPainel() {
 
-        btn.classList.toggle("aberto", abrindo);
-        painel.classList.toggle("mostrar", abrindo);
+        btn.classList.add("aberto");
+        painel.classList.add("mostrar");
+        btn.setAttribute("aria-expanded", "true");
+        btn.setAttribute("aria-label", "Fechar atendimento");
 
-        if (abrindo && !iniciado) {
+        if (!iniciado) {
             iniciado = true;
             proximaPergunta();
+        } else {
+            focarPrimeiroControle();
         }
+    }
 
+    function fecharPainel(devolverFoco = true) {
+
+        btn.classList.remove("aberto");
+        painel.classList.remove("mostrar");
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-label", "Iniciar atendimento");
+
+        if (devolverFoco) btn.focus();
+    }
+
+    function focarPrimeiroControle(tentativas = 8) {
+        /* O painel abre com transição de "visibility": enquanto ela não começa a rodar,
+           o navegador ignora focus() (elemento ainda "invisível"). Por isso tentamos de
+           novo, em intervalos curtos, até o foco realmente entrar no painel. */
+        setTimeout(() => {
+
+            if (!painelAberto()) return;
+
+            const alvo = rodape.querySelector("input, button:not(:disabled)");
+
+            if (!alvo) return;
+
+            alvo.focus();
+
+            if (document.activeElement !== alvo && tentativas > 1) {
+                focarPrimeiroControle(tentativas - 1);
+            }
+        }, 50);
+    }
+
+    btn.addEventListener("click", () => {
+        painelAberto() ? fecharPainel(false) : abrirPainel();
+    });
+
+    /* Esc fecha o painel e devolve o foco ao botão que o abriu */
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && painelAberto()) {
+            fecharPainel(true);
+        }
     });
 
     botaoEncerrar?.addEventListener("click", () => {
 
+        clearTimeout(temporizadorPergunta);
+
         etapaAtual = 0;
         iniciado = false;
 
-        for (const chave in respostas) {
+        for (const chave of Object.keys(respostas)) {
             delete respostas[chave];
         }
 
-        corpo.innerHTML = "";
+        corpo.replaceChildren();
         limparRodape();
 
-        btn.classList.remove("aberto");
-        painel.classList.remove("mostrar");
-
+        fecharPainel(true);
     });
 
-    /* --- Helpers de mensagem --- */
+    /* --- Helpers de mensagem (somente textContent) --- */
 
     function scrollParaFinal() {
         corpo.scrollTop = corpo.scrollHeight;
     }
 
     function mensagemBot(texto) {
-
-        const msg = document.createElement("div");
-        msg.className = "triagem-msg bot";
-        msg.textContent = texto;
-
-        corpo.appendChild(msg);
+        corpo.appendChild(criarElemento("div", "triagem-msg bot", texto));
         scrollParaFinal();
-
     }
 
     function mensagemUsuario(texto) {
-
-        const msg = document.createElement("div");
-        msg.className = "triagem-msg usuario";
-        msg.textContent = texto;
-
-        corpo.appendChild(msg);
+        corpo.appendChild(criarElemento("div", "triagem-msg usuario", texto));
         scrollParaFinal();
-
     }
 
     function limparRodape() {
-        rodape.innerHTML = "";
+        rodape.replaceChildren();
     }
 
     /* --- Renderiza a pergunta atual no rodapé --- */
@@ -825,67 +932,88 @@ function initTriagem() {
             renderizarInputTexto(pergunta);
         }
 
+        if (painelAberto()) focarPrimeiroControle();
     }
 
     function renderizarOpcoes(pergunta) {
 
-        const caixa = document.createElement("div");
-        caixa.className = "triagem-opcoes";
+        const caixa = criarElemento("div", "triagem-opcoes");
+        caixa.setAttribute("role", "group");
+        caixa.setAttribute("aria-label", "Escolha uma opção");
 
         pergunta.opcoes.forEach(opcao => {
 
-            const botaoOpcao = document.createElement("button");
+            const botaoOpcao = criarElemento("button", "triagem-opcao", opcao);
             botaoOpcao.type = "button";
-            botaoOpcao.className = "triagem-opcao";
-            botaoOpcao.textContent = opcao;
 
             botaoOpcao.addEventListener("click", () => {
                 responder(pergunta.chave, opcao);
             });
 
             caixa.appendChild(botaoOpcao);
-
         });
 
         rodape.appendChild(caixa);
-
     }
 
     function renderizarInputTexto(pergunta) {
 
-        const linha = document.createElement("div");
-        linha.className = "triagem-input-linha";
+        const erro = criarElemento("p", "triagem-erro-campo");
+        erro.hidden = true;
+        erro.setAttribute("role", "alert");
+
+        const linha = criarElemento("div", "triagem-input-linha");
 
         const input = document.createElement("input");
         input.type = "text";
         input.placeholder = pergunta.placeholder || "Digite sua resposta";
+        input.maxLength = pergunta.maxLength;
+        input.autocomplete = pergunta.autocomplete || "off";
+        if (pergunta.inputMode) input.inputMode = pergunta.inputMode;
+        input.setAttribute("aria-label", pergunta.texto);
+        input.setAttribute("enterkeyhint", "send");
 
-        const botaoEnviar = document.createElement("button");
+        const botaoEnviar = criarElemento("button");
         botaoEnviar.type = "button";
-        botaoEnviar.innerHTML = `<i class="fa-solid fa-arrow-up"></i>`;
+        botaoEnviar.setAttribute("aria-label", "Enviar resposta");
+        botaoEnviar.appendChild(criarIcone("arrow-up"));
 
         function enviar() {
 
-            const valor = input.value.trim();
-            if (!valor) return;
+            const resultado = pergunta.validar(input.value);
 
-            responder(pergunta.chave, valor);
+            if (!resultado.ok) {
+                erro.textContent = resultado.mensagem;
+                erro.hidden = false;
+                input.setAttribute("aria-invalid", "true");
+                input.focus();
+                return;
+            }
 
+            responder(pergunta.chave, resultado.valor);
         }
 
         botaoEnviar.addEventListener("click", enviar);
 
         input.addEventListener("keydown", e => {
-            if (e.key === "Enter") enviar();
+            if (e.key === "Enter") {
+                e.preventDefault();
+                enviar();
+            }
+        });
+
+        input.addEventListener("input", () => {
+            if (!erro.hidden) {
+                erro.hidden = true;
+                input.removeAttribute("aria-invalid");
+            }
         });
 
         linha.appendChild(input);
         linha.appendChild(botaoEnviar);
 
+        rodape.appendChild(erro);
         rodape.appendChild(linha);
-
-        input.focus();
-
     }
 
     function responder(chave, valor) {
@@ -897,108 +1025,64 @@ function initTriagem() {
 
         etapaAtual++;
 
-        setTimeout(proximaPergunta, 350);
-
+        temporizadorPergunta = setTimeout(proximaPergunta, 350);
     }
 
-    /* --- Resumo final --- */
+    /* --- Resumo final (DOM seguro: nenhum HTML é montado a partir de dados) --- */
 
     function mostrarResumo() {
 
-        const resumo = document.createElement("div");
-        resumo.className = "triagem-msg bot resumo";
+        const resumo = criarElemento("div", "triagem-msg bot resumo");
 
-        resumo.innerHTML = `
-            <strong>Perfeito! Aqui está o resumo:</strong>
-            <ul>
-                <li><strong>Serviço:</strong> ${respostas.servico}</li>
-                <li><strong>Local:</strong> ${respostas.local}</li>
-                <li><strong>Urgência:</strong> ${respostas.urgencia}</li>
-                <li><strong>Nome:</strong> ${respostas.nome}</li>
-                <li><strong>Telefone:</strong> ${respostas.telefone}</li>
-            </ul>
-        `;
+        resumo.appendChild(criarElemento("strong", "", "Perfeito! Aqui está o resumo:"));
+
+        const lista = document.createElement("ul");
+
+        [
+            ["Serviço", respostas.servico],
+            ["Local", respostas.local],
+            ["Urgência", respostas.urgencia],
+            ["Nome", respostas.nome],
+            ["Telefone", respostas.telefone]
+        ].forEach(([rotulo, valor]) => {
+
+            const item = document.createElement("li");
+
+            item.appendChild(criarElemento("strong", "", `${rotulo}:`));
+            /* append(string) cria um nó de TEXTO — nunca interpreta HTML */
+            item.append(` ${valor}`);
+
+            lista.appendChild(item);
+        });
+
+        resumo.appendChild(lista);
 
         corpo.appendChild(resumo);
         scrollParaFinal();
 
         limparRodape();
 
-        const acoes = document.createElement("div");
-        acoes.className = "triagem-acoes-finais";
+        const acoes = criarElemento("div", "triagem-acoes-finais");
 
-        const botaoWhats = document.createElement("button");
+        const botaoWhats = criarElemento("button", "triagem-btn-whatsapp");
         botaoWhats.type = "button";
-        botaoWhats.className = "triagem-btn-whatsapp";
-        botaoWhats.innerHTML = `<i class="fa-brands fa-whatsapp"></i> Enviar no WhatsApp`;
+        botaoWhats.appendChild(criarIcone("whatsapp"));
+        botaoWhats.append(" Enviar no WhatsApp");
         botaoWhats.addEventListener("click", () => enviarWhatsapp(respostas));
 
-        const botaoEmail = document.createElement("button");
-        botaoEmail.type = "button";
-        botaoEmail.className = "triagem-btn-email";
-        botaoEmail.innerHTML = `<i class="fa-regular fa-envelope"></i> Enviar por e-mail`;
-        botaoEmail.addEventListener("click", () => enviarEmailTriagem(respostas, botaoEmail));
-
         acoes.appendChild(botaoWhats);
-        acoes.appendChild(botaoEmail);
 
         rodape.appendChild(acoes);
 
+        if (painelAberto()) focarPrimeiroControle();
     }
 
-    /* --- Envio via WhatsApp --- */
+    /* --- Envio via WhatsApp (link wa.me com texto codificado) --- */
 
     function enviarWhatsapp(dados) {
 
-        const texto =
-            `Olá! Vim pelo site e fiz uma pré-triagem:\n\n` +
-            `*Serviço:* ${dados.servico}\n` +
-            `*Local:* ${dados.local}\n` +
-            `*Urgência:* ${dados.urgencia}\n` +
-            `*Nome:* ${dados.nome}\n` +
-            `*Telefone:* ${dados.telefone}`;
-
-        const url = `https://wa.me/5541984501527?text=${encodeURIComponent(texto)}`;
-
-        window.open(url, "_blank");
-
-    }
-
-    function enviarEmailTriagem(dados, botao) {
-
-        if (!window.emailjs) {
-            alert("Não foi possível enviar o e-mail agora. Tenta pelo WhatsApp.");
-            return;
-        }
-
-        const textoOriginal = botao.innerHTML;
-
-        botao.disabled = true;
-        botao.innerHTML = "Enviando...";
-
-        emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-            servico: dados.servico,
-            local: dados.local,
-            urgencia: dados.urgencia,
-            nome: dados.nome,
-            telefone: dados.telefone
-        })
-        .then(() => {
-
-            botao.innerHTML = "Enviado! ✓";
-
-        })
-        .catch(erro => {
-
-            console.error("Erro ao enviar e-mail:", erro);
-
-            botao.disabled = false;
-            botao.innerHTML = textoOriginal;
-
-            alert("Não deu pra enviar o e-mail agora. Tenta pelo WhatsApp.");
-
-        });
-
+        /* Abre a conversa com o texto pré-preenchido; quem confirma o envio é o visitante */
+        window.open(montarUrlWhatsapp(dados), "_blank", "noopener,noreferrer");
     }
 
 }
@@ -1047,10 +1131,12 @@ function init() {
    START
 ========================================================== */
 
-document.addEventListener(
+if (document.readyState === "loading") {
 
-    "DOMContentLoaded",
+    document.addEventListener("DOMContentLoaded", init);
 
-    init
+} else {
 
-);
+    init();
+
+}

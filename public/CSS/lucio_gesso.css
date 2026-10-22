@@ -242,7 +242,7 @@ nav a.active::after {
 
 }
 
-.btn-principal i {
+.btn-principal .icone {
     font-size: 17px;
 }
 
@@ -698,7 +698,7 @@ section h2::after {
     color: var(--dourado);
 }
 
-.footer-contact i {
+.footer-contact .icone {
     width: 20px;
 
     margin-top: 4px;
@@ -788,7 +788,7 @@ section h2::after {
     transform: scale(1.08);
 }
 
-.triagem-btn i {
+.triagem-btn .icone {
     position: absolute;
 
     transition:
@@ -1132,15 +1132,6 @@ section h2::after {
 
 .triagem-btn-whatsapp:hover {
     background: #1fb655;
-}
-
-.triagem-btn-email {
-    background: var(--grafite);
-    color: #ffffff;
-}
-
-.triagem-btn-email:hover {
-    background: var(--dourado);
 }
 
 
@@ -1940,4 +1931,110 @@ nav .nav-cta {
         left: 8px;
     }
 
+}
+
+
+/* ==========================================================
+   ÍCONES (sprite SVG local — substitui o Font Awesome por CDN)
+========================================================== */
+
+.icone {
+    width: 1em;
+    height: 1em;
+
+    flex: none;
+
+    fill: currentColor;
+
+    vertical-align: -0.125em;
+}
+
+
+/* ==========================================================
+   TRIAGEM — privacidade, estados e campos auxiliares
+========================================================== */
+
+.triagem-privacidade {
+    padding: 8px 18px;
+
+    background: var(--cinza-claro);
+
+    color: var(--cinza);
+
+    font-size: 11.5px;
+
+    line-height: 1.4;
+}
+
+.triagem-privacidade a {
+    color: var(--dourado-texto);
+
+    text-decoration: underline;
+}
+
+.triagem-erro-campo {
+    margin: 0 0 6px;
+
+    color: #8a1c13;
+
+    font-size: 12.5px;
+}
+
+
+/* ==========================================================
+   PÁGINA DE TEXTO (política de privacidade)
+========================================================== */
+
+.pagina-texto {
+    max-width: 780px;
+
+    padding: clamp(32px, 6vw, 64px) 0 clamp(48px, 8vw, 96px);
+
+    color: var(--grafite);
+
+    line-height: 1.7;
+}
+
+.pagina-texto h1 {
+    margin-bottom: 6px;
+
+    font-size: clamp(28px, 4vw, 38px);
+
+    line-height: 1.2;
+}
+
+.pagina-texto h2 {
+    margin: 34px 0 10px;
+
+    font-size: 20px;
+}
+
+.pagina-texto ul {
+    margin: 8px 0 14px;
+
+    padding-left: 22px;
+}
+
+.pagina-texto li {
+    margin-bottom: 6px;
+}
+
+.pagina-texto a {
+    color: var(--dourado-texto);
+
+    text-decoration: underline;
+}
+
+.pagina-texto-data {
+    margin-bottom: 24px;
+
+    color: var(--cinza);
+
+    font-size: 14px;
+}
+
+.footer-bottom .copyright a {
+    color: #b5b5b5;
+
+    text-decoration: underline;
 }
