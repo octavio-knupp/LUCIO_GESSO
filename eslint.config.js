@@ -1,16 +1,18 @@
 import js from "@eslint/js";
 import globals from "globals";
 import noUnsanitized from "eslint-plugin-no-unsanitized";
+import tsParser from "@typescript-eslint/parser";
 
 export default [
-    { ignores: ["node_modules/**", ".netlify/**"] },
+    { ignores: ["node_modules/**", ".astro/**", "dist/**", ".vercel/**"] },
     js.configs.recommended,
     {
-        files: ["public/JS/**/*.js", "public/JS/**/*.mjs"],
-        languageOptions: { sourceType: "module", globals: { ...globals.browser } },
+        files: ["src/**/*.ts"],
+        languageOptions: { parser: tsParser, sourceType: "module", globals: { ...globals.browser } },
         plugins: { "no-unsanitized": noUnsanitized },
         rules: {
             /* Anti-XSS: proíbe HTML dinâmico inseguro */
+            "no-undef": "off", // TypeScript checks names, including DOM types.
             "no-unsanitized/method": "error",
             "no-unsanitized/property": "error",
             "no-eval": "error",
@@ -25,7 +27,7 @@ export default [
         languageOptions: { globals: { ...globals.browser } }
     },
     {
-        files: ["tests/**/*.mjs", "scripts/**/*.mjs", "eslint.config.js"],
+        files: ["tests/**/*.mjs", "scripts/**/*.mjs", "eslint.config.js", "astro.config.mjs"],
         languageOptions: { sourceType: "module", globals: { ...globals.node } },
         rules: { "no-eval": "error", "no-implied-eval": "error", "no-new-func": "error" }
     }

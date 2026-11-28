@@ -1,0 +1,184 @@
+/* ==========================================================
+   CARROSSEL ESTILO STORIES
+========================================================== */
+
+.carrossel {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: 20px 0;
+
+    touch-action: pan-y;
+}
+
+/* Viewport vertical — combina com fotos de celular */
+.carrossel-viewport {
+    overflow: hidden;              /* esconde o que sai da tela */
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    aspect-ratio: 16 / 10;         /* formato panorâmico da "janela" */
+    max-height: 520px;
+}
+
+.carrossel-track {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: transform;
+    /* O transform será calculado em % no JS */
+}
+
+/* Cada slide ocupa 60% da largura */
+.carrossel-slide {
+    flex: 0 0 60%;
+    height: 100%;
+    padding: 0 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition:
+        transform 0.7s ease,
+        opacity 0.7s ease,
+        filter 0.7s ease;
+
+    opacity: 0.4;
+    filter: blur(6px) brightness(0.7);
+    transform: scale(0.85);
+}
+
+/* 👇 Imagem SEM faixas pretas — agora cobre o slide */
+.carrossel-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;             /* preenche sem sobras */
+    border-radius: 14px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    display: block;
+
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* Slide ATIVO — nítido, grande, com moldura dourada */
+.carrossel-slide.ativo {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+    transform: scale(1);
+    z-index: 2;
+}
+
+.carrossel-slide.ativo img {
+    box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.35),
+        0 0 0 3px var(--dourado);
+}
+
+/* Botões */
+.carrossel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--grafite);
+    font-size: 16px;
+
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    transition: var(--transicao);
+}
+
+.carrossel-btn:hover {
+    background: var(--dourado);
+    color: var(--branco);
+    transform: translateY(-50%) scale(1.08);
+}
+
+.carrossel-prev { left: 30px; }
+.carrossel-next { right: 30px; }
+
+/* Indicadores */
+.carrossel-indicadores {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 25px;
+}
+
+.carrossel-indicador {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border: none;
+    border-radius: 50%;
+    background: #cfcfcf;
+    cursor: pointer;
+    transition: var(--transicao);
+}
+
+.carrossel-indicador::after {
+    content: "";
+    position: absolute;
+    inset: -12px -5px;
+}
+
+.carrossel-indicador.ativo {
+    width: 26px;
+    border-radius: 4px;
+    background: var(--dourado);
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+
+    .carrossel-viewport {
+        aspect-ratio: 4 / 3;
+        max-height: 420px;
+    }
+
+    .carrossel-slide {
+        flex: 0 0 78%;
+        padding: 0 8px;
+    }
+
+    .carrossel-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+    }
+
+    .carrossel-prev { left: 12px; }
+    .carrossel-next { right: 12px; }
+}
+
+@media (max-width: 550px) {
+
+    .carrossel-viewport {
+        aspect-ratio: 1 / 1;
+        max-height: 340px;
+    }
+
+    .carrossel-slide { flex: 0 0 85%; }
+
+    .carrossel-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 13px;
+    }
+}

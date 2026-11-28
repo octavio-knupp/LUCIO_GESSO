@@ -1,0 +1,33 @@
+---
+import { linkOrcamento, site } from "../content/site.ts";
+---
+<section id="inicio">
+
+    <!-- Imagem de fundo do ambiente -->
+    <img src="/assets/IMG/8.webp" alt="Ambiente com acabamento em gesso e iluminação"
+        class="hero-imagem" width="736" height="921" fetchpriority="high">
+
+    <div class="container">
+
+        <div class="hero-texto">
+
+            <h1>
+                Especialistas em Reparos em Drywall
+            </h1>
+
+            <p>
+                Há mais de 25 anos transformando ambientes
+                em {site.regiao}, com qualidade, experiência e acabamento impecável.
+            </p>
+
+            <a href={linkOrcamento}
+                class="btn-principal" target="_blank" rel="noopener noreferrer">
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#whatsapp"></use></svg>
+                Solicite seu orçamento sem compromisso
+            </a>
+
+        </div>
+
+    </div>
+
+</section>

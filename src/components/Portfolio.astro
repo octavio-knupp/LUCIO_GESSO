@@ -1,0 +1,38 @@
+---
+import { fotos } from "../content/fotos.ts";
+---
+<section id="portfolio">
+
+    <div class="container">
+
+        <h2>
+            Conheça Nosso Trabalho
+        </h2>
+
+        <div class="carrossel">
+
+            <button hidden class="carrossel-btn carrossel-prev" aria-label="Imagem anterior">
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#chevron-left"></use></svg>
+            </button>
+
+            <div class="carrossel-viewport">
+
+                <div class="carrossel-track">
+                    {fotos.map(foto => (
+                        <div class="carrossel-slide"><img {...foto}></div>
+                    ))}
+                </div>
+
+            </div>
+
+            <button hidden class="carrossel-btn carrossel-next" aria-label="Próxima imagem">
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#chevron-right"></use></svg>
+            </button>
+
+            <div class="carrossel-indicadores"></div>
+
+        </div>
+
+    </div>
+
+</section>

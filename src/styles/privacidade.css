@@ -1,0 +1,51 @@
+/* ==========================================================
+   PÁGINA DE TEXTO (política de privacidade)
+========================================================== */
+
+.pagina-texto {
+    max-width: 780px;
+
+    padding: clamp(32px, 6vw, 64px) 0 clamp(48px, 8vw, 96px);
+
+    color: var(--grafite);
+
+    line-height: 1.7;
+}
+
+.pagina-texto h1 {
+    margin-bottom: 6px;
+
+    font-size: clamp(28px, 4vw, 38px);
+
+    line-height: 1.2;
+}
+
+.pagina-texto h2 {
+    margin: 34px 0 10px;
+
+    font-size: 20px;
+}
+
+.pagina-texto ul {
+    margin: 8px 0 14px;
+
+    padding-left: 22px;
+}
+
+.pagina-texto li {
+    margin-bottom: 6px;
+}
+
+.pagina-texto a {
+    color: var(--dourado-texto);
+
+    text-decoration: underline;
+}
+
+.pagina-texto-data {
+    margin-bottom: 24px;
+
+    color: var(--cinza);
+
+    font-size: 14px;
+}

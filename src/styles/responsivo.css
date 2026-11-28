@@ -1,0 +1,528 @@
+/* ==========================================================
+   ACESSIBILIDADE
+========================================================== */
+
+:focus-visible {
+    outline: 3px solid var(--dourado-hover);
+    outline-offset: 3px;
+}
+
+.footer :focus-visible,
+#contato :focus-visible,
+.triagem-header :focus-visible {
+    outline-color: #e2c98f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+
+/* ==========================================================
+   MENU MOBILE (botão hambúrguer)
+========================================================== */
+
+.menu-toggle {
+    display: none;
+
+    position: relative;
+
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    border: 1px solid #e1e1dc;
+    border-radius: 8px;
+
+    background: var(--branco);
+
+    cursor: pointer;
+
+    transition: var(--transicao);
+}
+
+.menu-toggle:hover {
+    border-color: var(--dourado);
+}
+
+.menu-toggle-barras,
+.menu-toggle-barras::before,
+.menu-toggle-barras::after {
+    position: absolute;
+
+    width: 22px;
+    height: 2px;
+
+    border-radius: 2px;
+
+    background: var(--grafite);
+
+    transition:
+        transform .3s ease,
+        background .2s ease,
+        top .3s ease;
+}
+
+.menu-toggle-barras {
+    top: 50%;
+    left: 50%;
+
+    margin: -1px 0 0 -11px;
+}
+
+.menu-toggle-barras::before,
+.menu-toggle-barras::after {
+    content: "";
+
+    left: 0;
+}
+
+.menu-toggle-barras::before {
+    top: -7px;
+}
+
+.menu-toggle-barras::after {
+    top: 7px;
+}
+
+.menu-toggle.aberto .menu-toggle-barras {
+    background: transparent;
+}
+
+.menu-toggle.aberto .menu-toggle-barras::before {
+    top: 0;
+    transform: rotate(45deg);
+}
+
+.menu-toggle.aberto .menu-toggle-barras::after {
+    top: 0;
+    transform: rotate(-45deg);
+}
+
+/* CTA dentro do menu: só no celular */
+nav .nav-cta {
+    display: none;
+}
+
+
+/* ==========================================================
+   RESPONSIVO
+   Pontos de quebra definidos pelo comportamento real do layout:
+   1100 → rodapé | 960 → menu, hero e cards | 600 → celular
+========================================================== */
+
+/* ---------- Notebooks pequenos / tablets paisagem ---------- */
+@media (max-width: 1100px) {
+
+    .footer-content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 40px 35px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-brand p {
+        max-width: 420px;
+    }
+
+}
+
+
+/* ---------- Tablets e abaixo ---------- */
+@media (max-width: 960px) {
+
+    :root {
+        --header-h: 74px;
+    }
+
+    /* Cabeçalho + menu recolhível */
+
+    header .container {
+        min-height: var(--header-h);
+    }
+
+    .logo img {
+        width: 110px;
+    }
+
+    .btn-header {
+        margin-left: auto;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    nav {
+        position: absolute;
+
+        top: 100%;
+        left: 0;
+        right: 0;
+
+        max-height: calc(100vh - var(--header-h));
+        max-height: calc(100dvh - var(--header-h));
+
+        overflow-y: auto;
+
+        background: rgba(255, 255, 255, 0.98);
+
+        border-bottom: 1px solid #e8e8e5;
+
+        box-shadow: 0 18px 30px rgba(0, 0, 0, 0.08);
+
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px);
+
+        transition:
+            opacity .25s ease,
+            transform .25s ease,
+            visibility .25s ease;
+    }
+
+    nav.aberto {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    nav ul {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 0;
+
+        width: 90%;
+        max-width: 1200px;
+
+        margin: 0 auto;
+        padding: 6px 0 16px;
+    }
+
+    nav li + li {
+        border-top: 1px solid #efefec;
+    }
+
+    nav a {
+        display: block;
+
+        padding: 15px 4px;
+
+        font-size: 16px;
+    }
+
+    nav a::after {
+        display: none;
+    }
+
+    nav a.active {
+        font-weight: 700;
+    }
+
+    /* Hero: imagem de fundo ocupa a largura toda, texto em coluna única */
+
+    #inicio {
+        min-height: 560px;
+
+        padding: 56px 0;
+    }
+
+    #inicio .container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #inicio .hero-imagem {
+        width: 100%;
+    }
+
+    #inicio::before {
+        background: linear-gradient(
+            180deg,
+            rgba(247, 247, 245, 0.97) 0%,
+            rgba(247, 247, 245, 0.90) 55%,
+            rgba(247, 247, 245, 0.50) 100%
+        );
+    }
+
+    .hero-texto {
+        max-width: 100%;
+    }
+
+    /* Cards: 2 por linha */
+
+    .card {
+        flex-basis: calc((100% - var(--gap-cards)) / 2);
+    }
+
+}
+
+
+/* ---------- Celulares ---------- */
+@media (max-width: 600px) {
+
+    :root {
+        --gap-cards: 16px;
+    }
+
+    /* O botão do cabeçalho passa a existir dentro do menu */
+
+    .btn-header {
+        display: none;
+    }
+
+    .menu-toggle {
+        margin-left: auto;
+    }
+
+    nav .nav-cta {
+        display: block;
+
+        padding: 12px 0 0;
+
+        border-top: none;
+    }
+
+    nav .nav-cta a {
+        display: flex;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 9px;
+
+        min-height: 48px;
+        padding: 13px 24px;
+
+        border-radius: 5px;
+
+        background: var(--grafite);
+
+        color: var(--branco);
+
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    nav .nav-cta a:hover {
+        background: var(--dourado);
+
+        color: var(--preto);
+    }
+
+    /* Botões de chamada ocupam a largura útil */
+
+    .btn-principal {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    #inicio {
+        min-height: 520px;
+    }
+
+    /* Cards em coluna única */
+
+    .card {
+        flex-basis: 100%;
+
+        min-height: 0;
+
+        padding: 26px 22px;
+    }
+
+    .card h3 {
+        font-size: 20px;
+    }
+
+    /* Rodapé em coluna única */
+
+    .footer {
+        padding-top: 48px;
+    }
+
+    .footer-content {
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 32px;
+    }
+
+    .footer h3 {
+        margin-bottom: 16px;
+    }
+
+    .footer-bottom {
+        margin-top: 32px;
+    }
+
+    /* Botões flutuantes */
+
+    .triagem-btn {
+        right: 16px;
+        bottom: 16px;
+
+        width: 56px;
+        height: 56px;
+    }
+
+    .btn-topo {
+        right: 16px;
+        bottom: 84px;
+
+        width: 48px;
+        height: 48px;
+    }
+
+    /* Painel de triagem: quase tela cheia, acima do botão flutuante */
+
+    .triagem-painel {
+        right: 12px;
+        left: 12px;
+        bottom: 84px;
+
+        width: auto;
+        max-width: none;
+
+        height: 520px;
+        max-height: calc(100vh - 100px);
+        max-height: calc(100dvh - 100px);
+    }
+
+    .triagem-header {
+        padding: 14px 16px;
+    }
+
+    .triagem-encerrar {
+        min-height: 40px;
+
+        padding: 8px 14px;
+    }
+
+    .triagem-corpo {
+        padding: 14px;
+    }
+
+    .triagem-msg {
+        max-width: 88%;
+    }
+
+    .triagem-opcao {
+        min-height: 44px;
+
+        padding: 10px 16px;
+    }
+
+    /* 16px evita o zoom automático do iOS ao focar o campo */
+
+    .triagem-input-linha input {
+        min-height: 44px;
+
+        font-size: 16px;
+    }
+
+    .triagem-input-linha button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .triagem-acoes-finais button {
+        min-height: 46px;
+    }
+
+    .carrossel-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+}
+
+
+/* ---------- Celulares muito pequenos (≤ 360px) ---------- */
+@media (max-width: 360px) {
+
+    .container {
+        width: 92%;
+    }
+
+    .card {
+        padding: 22px 18px;
+    }
+
+    .triagem-painel {
+        right: 8px;
+        left: 8px;
+    }
+
+}
+
+
+/* ==========================================================
+   ÍCONES (sprite SVG local — substitui o Font Awesome por CDN)
+========================================================== */
+
+.icone {
+    width: 1em;
+    height: 1em;
+
+    flex: none;
+
+    fill: currentColor;
+
+    vertical-align: -0.125em;
+}
+
+
+/* ==========================================================
+   TRIAGEM — privacidade, estados e campos auxiliares
+========================================================== */
+
+.triagem-privacidade {
+    padding: 8px 18px;
+
+    background: var(--cinza-claro);
+
+    color: var(--cinza);
+
+    font-size: 11.5px;
+
+    line-height: 1.4;
+}
+
+.triagem-privacidade a {
+    color: var(--dourado-texto);
+
+    text-decoration: underline;
+}
+
+.triagem-erro-campo {
+    margin: 0 0 6px;
+
+    color: #8a1c13;
+
+    font-size: 12.5px;
+}
+
+
+.footer-bottom .copyright a {
+    color: #b5b5b5;
+
+    text-decoration: underline;
+}
+
+[hidden] { display: none !important; }

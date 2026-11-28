@@ -1,0 +1,63 @@
+/* =========================
+   BOTÃO VOLTAR AO TOPO
+========================= */
+
+.btn-topo {
+    position: fixed;
+
+    right: 25px;
+    bottom: 100px;
+
+    width: 55px;
+    height: 55px;
+
+    border-radius: 50%;
+
+    background: var(--grafite);
+    color: #fff;
+
+    /* borda sutil: o botão continua visível sobre o rodapé escuro */
+    border: 1px solid rgba(255, 255, 255, 0.25);
+
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 18px;
+
+    box-shadow: var(--sombra);
+
+    z-index: 998;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+
+    transition: all .35s ease;
+}
+
+.btn-topo.mostrar {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.btn-topo:hover {
+    background: var(--dourado);
+    transform: translateY(-5px);
+}
+
+
+/* =========================
+   KEYFRAMES
+========================= */
+
+@keyframes pulseWhatsapp {
+
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
+
+}

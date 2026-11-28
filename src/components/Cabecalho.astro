@@ -1,0 +1,69 @@
+---
+import { linkOrcamento } from "../content/site.ts";
+---
+<header>
+
+    <div class="container">
+
+        <div class="logo">
+
+            <a href="#inicio">
+
+                <img src="/assets/IMG/logo.webp" alt="Logo Lucio Gesso" width="170" height="113">
+
+            </a>
+
+        </div>
+
+        <nav id="menuPrincipal" aria-label="Menu principal">
+
+            <ul>
+
+                <li>
+                    <a href="#inicio">Início</a>
+                </li>
+
+                <li>
+                    <a href="#servicos">Serviços</a>
+                </li>
+
+                <li>
+                    <a href="#sobre">Sobre</a>
+                </li>
+
+                <li>
+                    <a href="#portfolio">Trabalhos</a>
+                </li>
+
+                <li>
+                    <a href="#contato">Contato</a>
+                </li>
+
+                <!-- Só aparece no menu mobile (o botão do cabeçalho some em telas muito pequenas) -->
+                <li class="nav-cta">
+                    <a href={linkOrcamento}
+                        target="_blank" rel="noopener noreferrer">
+                        <svg class="icone" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#whatsapp"></use></svg>
+                        Solicitar orçamento
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+        <a href={linkOrcamento}
+            class="btn-header" target="_blank" rel="noopener noreferrer">
+
+            Solicitar orçamento
+
+        </a>
+
+        <button type="button" class="menu-toggle" id="menuToggle" hidden aria-label="Abrir menu"
+            aria-expanded="false" aria-controls="menuPrincipal">
+            <span class="menu-toggle-barras" aria-hidden="true"></span>
+        </button>
+
+    </div>
+
+</header>

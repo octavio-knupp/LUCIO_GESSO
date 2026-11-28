@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import fs from "node:fs/promises";
 import { iniciarServidor } from "./_servidor.mjs";
-import { montarMensagem } from "../../public/JS/triagem-whatsapp.mjs";
+import { montarMensagem } from "../../src/lib/triagem-whatsapp.ts";
 
 const EXEC = process.env.CHROMIUM_PATH || undefined;
 let navegador, srv;
@@ -15,8 +15,8 @@ before(async () => {
 after(async () => { await navegador?.close(); await srv?.fechar(); });
 
 /* Abre uma página capturando: violações de CSP, erros, diálogos, requisições a terceiros e fetch/XHR */
-async function abrir({ largura = 1280, altura = 800, caminho = "/index.html", rotas } = {}) {
-    const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, reducedMotion: "reduce" });
+async function abrir({ largura = 1280, altura = 800, caminho = "/index.html", rotas, reducedMotion = "reduce" } = {}) {
+    const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, reducedMotion });
     await ctx.route("**/*", async (r) => {
         const u = r.request().url();
         if (u.startsWith(srv.url)) {
@@ -101,7 +101,7 @@ test("XSS (renderizador): mesmo com a validação DESLIGADA, HTML digitado vira 
     ];
     for (const p of payloads) {
         const { pg, ctx, rel } = await abrir({
-            rotas: async (r, u) => u.endsWith("/triagem-validacao.mjs")
+            rotas: async (r, u) => /\/triagem-validacao\.[\w-]+\.js$/.test(u)
                 ? (await r.fulfill({ contentType: "text/javascript", body: permissivo }), true) : false
         });
         await percorrerTriagem(pg, { local: p, nome: p, telefone: p });
@@ -111,8 +111,8 @@ test("XSS (renderizador): mesmo com a validação DESLIGADA, HTML digitado vira 
         assert.equal(await pg.evaluate(() => window.__xss), undefined, "JS NÃO executou: " + p);
         assert.equal(await pg.locator(".triagem-msg.usuario img, .triagem-msg.usuario script, .triagem-msg.usuario a").count(), 0);
 
-        const [popup] = await Promise.all([pg.waitForEvent("popup"), pg.click(".triagem-btn-whatsapp")]);
-        const u = new URL(popup.url());
+        const [requisicao] = await Promise.all([ctx.waitForEvent("request", { predicate: r => r.url().startsWith("https://wa.me/") }), pg.click(".triagem-btn-whatsapp")]);
+        const u = new URL(requisicao.url());
         assert.equal(u.origin, "https://wa.me");
         assert.deepEqual([...u.searchParams.keys()], ["text"], "payload não criou parâmetros: " + p);
         assert.equal(u.hash, "");
@@ -171,8 +171,8 @@ test("fluxo completo: resumo → WhatsApp abre wa.me com a mensagem pré-preench
     assert.equal(await pg.locator(".triagem-btn-email").count(), 0);
     assert.doesNotMatch(await pg.locator("#triagemPainel").innerText(), /e-?mail/i);
 
-    const [popup] = await Promise.all([pg.waitForEvent("popup"), pg.click(".triagem-btn-whatsapp")]);
-    const u = new URL(popup.url());
+    const [requisicao] = await Promise.all([ctx.waitForEvent("request", { predicate: r => r.url().startsWith("https://wa.me/") }), pg.click(".triagem-btn-whatsapp")]);
+    const u = new URL(requisicao.url());
     assert.equal(u.origin, "https://wa.me");
     assert.equal(u.pathname, "/5541984501527");
     assert.equal(u.searchParams.get("text"), montarMensagem({
@@ -226,11 +226,78 @@ test("carrossel: avança pelas setas; imagens WebP carregadas", async () => {
     const { pg, ctx } = await abrir();
     await pg.locator("#portfolio").scrollIntoViewIfNeeded();
     const p0 = await pg.locator(".carrossel-track").evaluate((e) => e.style.transform);
+    await pg.locator(".carrossel-indicador").first().click();
     await pg.click(".carrossel-next");
     await pg.waitForFunction((a) => document.querySelector(".carrossel-track").style.transform !== a, p0);
+    assert.equal(await pg.locator(".carrossel-indicador.ativo").getAttribute("aria-label"), "Ir para imagem 2");
+    await pg.click(".carrossel-prev");
+    assert.equal(await pg.locator(".carrossel-indicador.ativo").getAttribute("aria-label"), "Ir para imagem 1");
     assert.equal(await pg.locator(".carrossel").getAttribute("aria-roledescription"), "carrossel");
     assert.ok(await pg.locator(".carrossel-slide img").evaluateAll((l) => l.every((i) => i.naturalWidth > 0)));
     await ctx.close();
+});
+
+test("carrossel mantém a foto nítida e os vizinhos visíveis nas duas emendas do loop", async () => {
+    const { pg, ctx } = await abrir({ reducedMotion: "no-preference" });
+    try {
+        const track = pg.locator(".carrossel-track");
+        for (const seta of [".carrossel-prev", ".carrossel-next"]) {
+            const button = pg.locator(seta);
+            await button.focus();
+            const [frames] = await Promise.all([
+                track.evaluate(el => new Promise(resolve => {
+                    const quadro = () => {
+                        const viewport = el.parentElement.getBoundingClientRect();
+                        const centro = viewport.left + viewport.width / 2;
+                        const slides = [...el.children].map(slide => {
+                            const rect = slide.getBoundingClientRect();
+                            return {
+                                imagem: slide.querySelector("img").src,
+                                opacidade: Number(getComputedStyle(slide).opacity),
+                                distancia: Math.abs(rect.left + rect.width / 2 - centro),
+                                clone: slide.classList.contains("carrossel-clone"),
+                                visivel: rect.right > viewport.left && rect.left < viewport.right
+                            };
+                        }).filter(slide => slide.visivel);
+                        return {
+                            centro: slides.find(slide => slide.distancia < 2),
+                            imagens: slides.map(slide => slide.imagem)
+                        };
+                    };
+                    function fim(event) {
+                        if (event.target !== el || event.propertyName !== "transform") return;
+                        el.removeEventListener("transitionend", fim, true);
+                        const antes = quadro();
+                        requestAnimationFrame(() => resolve({ antes, depois: quadro() }));
+                    }
+                    el.addEventListener("transitionend", fim, true);
+                })),
+                button.press("Enter")
+            ]);
+            assert.equal(frames.antes.centro.clone, true);
+            assert.equal(frames.depois.centro.clone, false);
+            assert.ok(frames.antes.centro.opacidade > 0.99 && frames.depois.centro.opacidade > 0.99);
+            assert.equal(frames.antes.imagens.length, 3);
+            assert.deepEqual(frames.depois.imagens, frames.antes.imagens);
+        }
+    } finally {
+        await ctx.close();
+    }
+});
+
+test("com JavaScript desativado, a página inicial mantém o título e o orçamento direto visíveis", async () => {
+    const ctx = await navegador.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    try {
+        const pg = await ctx.newPage();
+        await pg.goto(srv.url);
+        assert.equal(await pg.locator(".hero-texto").evaluate(el => getComputedStyle(el).opacity), "1");
+        assert.ok(await pg.locator("#inicio h1").isVisible());
+        assert.match(await pg.locator("#inicio a.btn-principal").getAttribute("href"), /^https:\/\/wa\.me\//);
+        assert.ok(await pg.locator("#inicio a.btn-principal").isVisible());
+        assert.ok(await pg.locator("#triagemBtn").isHidden());
+    } finally {
+        await ctx.close();
+    }
 });
 
 test("links: externos em nova aba com noopener/noreferrer; WhatsApp sempre com o número do atendimento; sem esquemas perigosos", async () => {
@@ -260,7 +327,7 @@ test("sem resíduos: nada de e-mail/EmailJS/CAPTCHA/função/segredos em código
     const obsoletos = [/emailjs/i, /turnstile/i, /challenges\.cloudflare/i, /\/api\/triagem/, /netlify\/(functions|lib)/, /@netlify\/blobs|Netlify Blobs/i,
         /captcha/i, /honeypot|empresa_site/i, /accessToken/i, /EMAILJS_|TURNSTILE_|RATE_LIMIT_SALT|QUOTA_/, /fN_DT1|service_ux5py0f|template_zsgwjb6/,
         /triagem-btn-email/, /campo-extra/];
-    const padroes = ["public/**/*.{html,js,mjs,css,svg}", "scripts/**/*", "netlify.toml", "package.json", "eslint.config.js", "README.md",
+    const padroes = ["public/**/*.svg", "src/**/*.{astro,ts,css}", "scripts/**/*", "vercel.json", "package.json", "eslint.config.js", "README.md",
         "docs/SEGURANCA.md", ".gitignore", "tests/e2e/_servidor.mjs", "tests/unit/*.mjs"];
     const verificados = [];
     for (const padrao of padroes) {

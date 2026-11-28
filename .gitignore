@@ -1,6 +1,7 @@
 # Dependências e builds
 node_modules/
-.netlify/
+.vercel/
+.astro/
 dist/
 
 # Segredos e configuração local — NUNCA versionar

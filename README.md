@@ -1,32 +1,56 @@
 # Lucio Gesso
 
-Site institucional estático de serviços de gesso e drywall (Curitiba e região). Hospedagem: **Netlify** (conectado ao GitHub).
-O atendimento é feito **exclusivamente pelo WhatsApp**: o site monta a mensagem e abre a conversa; quem confirma o envio é o visitante.
-Instagram: https://www.instagram.com/luci.ogesso/
+Site institucional da Lucio Gesso, prestadora de serviços de gesso e drywall em Curitiba e região. Reúne os serviços, uma galeria de trabalhos e dois caminhos para solicitar orçamento pelo WhatsApp. O visitante pode abrir uma conversa diretamente ou preencher a triagem para levar uma mensagem pronta e confirmar o envio no aplicativo.
 
-## Estrutura
+O projeto usa **Astro, TypeScript e CSS**. As páginas são geradas como arquivos estáticos. O site dispensa banco de dados, funções de servidor e arquivo `.env`.
+
+## Rodar localmente
+
+Com o **Node.js 24** instalado, execute na raiz do projeto.
+
+```sh
+npm ci
+npm run dev
 ```
-public/                      → o site (é só isto que vai ao ar)
-  index.html, privacidade.html
-  CSS/lucio_gesso.css
-  JS/lucio_gesso.js          módulo principal do navegador
-  JS/triagem-validacao.mjs   regras de validação dos campos
-  JS/triagem-whatsapp.mjs    número de atendimento e montagem da mensagem/link
-  assets/IMG/*.webp, assets/icons.svg
-netlify.toml                 → pasta publicada e cabeçalhos de segurança (CSP etc.)
-tests/unit, tests/e2e        → testes (node:test + Chromium via playwright-core)
-scripts/verificar-publicacao.mjs → checagem do site já publicado (somente leitura)
-docs/SEGURANCA.md            → proteções, configuração do Netlify, publicação, riscos, checklist
-docs/DECISOES.md             → por que o site não tem backend nem verificação anti-robô + limpeza dos serviços antigos
-docs/AUDITORIA.md            → registro da auditoria
-```
-Não há servidor, função, banco de dados, chaves nem variáveis de ambiente.
 
-## Comandos
-`npm install` · `npm test` · `npm run test:e2e` · `npm run lint` · `npm run audit` · `npm run verify:prod -- <url>`
+Abra `http://localhost:4321` ou o endereço informado no terminal. No PowerShell, use `npm.cmd` caso a política do Windows bloqueie `npm.ps1`.
 
-## Antes de publicar
-Leia `docs/SEGURANCA.md` e `docs/DECISOES.md` (limpeza dos serviços antigos, **depois** do deploy).
+## Editar conteúdo e aparência
+
+| Para alterar | Arquivo ou pasta |
+| --- | --- |
+| WhatsApp, Instagram, região e contato de privacidade | [src/content/site.ts](src/content/site.ts) |
+| Serviços exibidos e opções da triagem | [src/content/servicos.ts](src/content/servicos.ts) |
+| Ordem, textos alternativos e dimensões das fotos da galeria | [src/content/fotos.ts](src/content/fotos.ts) |
+| Texto e estrutura das seções da página inicial | [src/components/](src/components/) |
+| Política de privacidade | [src/pages/privacidade.astro](src/pages/privacidade.astro) |
+| Menu, carrossel e triagem | [src/client/](src/client/) |
+| Validação e montagem da mensagem do WhatsApp | [src/lib/](src/lib/) |
+| Estilos, cores e ajustes para celular | [src/styles/](src/styles/) |
+
+Para adicionar uma foto à galeria, coloque o arquivo WebP em [public/assets/IMG/](public/assets/IMG/) e adicione uma entrada em `fotos.ts` com o caminho, o texto alternativo e as dimensões. Ao alterar o número do WhatsApp em `site.ts`, use somente dígitos, incluindo DDI e DDD.
+
+## Build e testes
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run check` | Verifica os tipos do Astro e do TypeScript. |
+| `npm run lint` | Verifica o código com ESLint. |
+| `npm test` | Executa testes unitários de validação e montagem da mensagem. |
+| `npm run test:e2e` | Gera o build e testa o site no navegador. |
+| `npm run build` | Gera o site estático em `dist/`. |
+| `npm run preview` | Abre uma prévia local do último build. |
+
+Para os testes de navegador, instale o Chromium com `npx playwright-core install chromium` ou defina `CHROMIUM_PATH` com o caminho do executável do Chrome instalado. Os testes interceptam a navegação da triagem para validar o link sem enviar mensagens.
+
+## Publicar na Vercel
+
+1. Importe o repositório do GitHub na Vercel, selecione o preset **Astro** e use a raiz do projeto.
+2. Publique com a configuração de [vercel.json](vercel.json), que define o comando `npm run build`, a saída `dist` e os cabeçalhos de segurança. Não há variáveis de ambiente obrigatórias.
+3. Execute `npm run verify:prod -- https://seu-site.vercel.app` com a URL publicada. Depois, confira em um celular se o botão direto e a triagem abrem a conversa certa.
+
+Os detalhes sobre o tratamento das respostas e os cabeçalhos estão no [guia de segurança](docs/SEGURANCA.md).
 
 ## Créditos
-Ícones: Font Awesome Free 6.6.0 (CC BY 4.0), subconjunto em `public/assets/icons.svg`.
+
+Ícones do Font Awesome Free 6.6.0 (CC BY 4.0) em [public/assets/icons.svg](public/assets/icons.svg).

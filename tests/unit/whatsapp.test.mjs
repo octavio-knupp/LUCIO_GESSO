@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { montarMensagem, montarUrlWhatsapp, WHATSAPP_NUMERO } from "../../public/JS/triagem-whatsapp.mjs";
-import { validarTriagem } from "../../public/JS/triagem-validacao.mjs";
+import { montarMensagem, montarUrlWhatsapp, WHATSAPP_NUMERO } from "../../src/lib/triagem-whatsapp.ts";
+import { validarTriagem } from "../../src/lib/triagem-validacao.ts";
 
 const DADOS = { servico: "Drywall", local: "Água Verde, Curitiba", urgencia: "É urgente", nome: "João da Silva", telefone: "(41) 97654-3219" };
 

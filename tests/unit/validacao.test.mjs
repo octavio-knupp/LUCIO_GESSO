@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
     validarNome, validarLocal, validarTelefone, validarServico, validarUrgencia, validarTriagem, normalizarTexto
-} from "../../public/JS/triagem-validacao.mjs";
+} from "../../src/lib/triagem-validacao.ts";
 
 test("nomes brasileiros legítimos são aceitos", () => {
     for (const n of ["João da Silva", "Maria Conceição", "D'Ávila Júnior", "Ana-Maria", "Zoë Müller", "José Jr.", "Condomínio Sol (bloco 2)", "Ítalo", "Wándrea Oliveira Ôlga"]) {
