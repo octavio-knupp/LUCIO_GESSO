@@ -1,4 +1,4 @@
-/* Serve o build com os cabecalhos globais da Vercel. */
+/* Serve o build com os cabeçalhos globais do Netlify. */
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -10,9 +10,14 @@ const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=
     ".mjs": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png" };
 
 async function lerCabecalhos() {
-    const { headers } = JSON.parse(await fs.readFile(path.join(RAIZ, "vercel.json"), "utf8"));
-    const globais = headers.find(({ source }) => source === "/(.*)").headers;
-    return Object.fromEntries(globais.map(({ key, value }) => [key, value]));
+    const config = await fs.readFile(path.join(RAIZ, "netlify.toml"), "utf8");
+    const bloco = config.split("[[headers]]").find(parte => /^\s*for = "\/\*"\s*$/m.test(parte));
+    const valores = bloco?.split("[headers.values]")[1];
+    if (!valores) throw new Error("Cabeçalhos globais ausentes no netlify.toml.");
+    return Object.fromEntries(Array.from(
+        valores.matchAll(/^\s*([\w-]+) = ("[^\r\n]*")\s*$/gm),
+        ([, nome, valor]) => [nome, JSON.parse(valor)]
+    ));
 }
 
 export async function iniciarServidor() {

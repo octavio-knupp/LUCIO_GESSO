@@ -2,7 +2,7 @@
 /* ==========================================================
    Verificação pós-publicação (somente leitura: só faz requisições GET)
 
-   Uso:  npm run verify:prod -- https://seu-site.vercel.app
+   Uso:  npm run verify:prod -- https://seu-site.netlify.app
 
    O que confere, na resposta REAL do site publicado:
    1. cabeçalhos de segurança (CSP restrita ao próprio site, nosniff, etc.);
@@ -32,7 +32,7 @@ const EXIGIDOS = [
     ["strict-transport-security", /max-age=\d{6,}/, "HSTS"]
 ];
 
-const ARQUIVOS_INTERNOS = ["/package.json", "/vercel.json", "/.env", "/tests/unit/validacao.test.mjs", "/scripts/verificar-publicacao.mjs", "/docs/SEGURANCA.md", "/eslint.config.js"];
+const ARQUIVOS_INTERNOS = ["/package.json", "/netlify.toml", "/.env", "/tests/unit/validacao.test.mjs", "/scripts/verificar-publicacao.mjs", "/docs/SEGURANCA.md", "/eslint.config.js"];
 
 export async function verificar(base) {
 
@@ -90,7 +90,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     const alvo = process.argv[2];
 
     if (!alvo) {
-        console.error("Uso: npm run verify:prod -- https://seu-site.vercel.app");
+        console.error("Uso: npm run verify:prod -- https://seu-site.netlify.app");
         process.exit(2);
     }
 

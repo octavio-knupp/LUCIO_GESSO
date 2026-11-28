@@ -4,7 +4,7 @@ import noUnsanitized from "eslint-plugin-no-unsanitized";
 import tsParser from "@typescript-eslint/parser";
 
 export default [
-    { ignores: ["node_modules/**", ".astro/**", "dist/**", ".vercel/**"] },
+    { ignores: ["node_modules/**", ".astro/**", "dist/**", ".netlify/**"] },
     js.configs.recommended,
     {
         files: ["src/**/*.ts"],

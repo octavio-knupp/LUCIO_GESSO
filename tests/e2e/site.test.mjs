@@ -367,7 +367,7 @@ test("sem resíduos: nada de e-mail/EmailJS/CAPTCHA/função/segredos em código
     const obsoletos = [/emailjs/i, /turnstile/i, /challenges\.cloudflare/i, /\/api\/triagem/, /netlify\/(functions|lib)/, /@netlify\/blobs|Netlify Blobs/i,
         /captcha/i, /honeypot|empresa_site/i, /accessToken/i, /EMAILJS_|TURNSTILE_|RATE_LIMIT_SALT|QUOTA_/, /fN_DT1|service_ux5py0f|template_zsgwjb6/,
         /triagem-btn-email/, /campo-extra/];
-    const padroes = ["public/**/*.svg", "src/**/*.{astro,ts,css}", "scripts/**/*", "vercel.json", "package.json", "eslint.config.js", "README.md",
+    const padroes = ["public/**/*.svg", "src/**/*.{astro,ts,css}", "scripts/**/*", "netlify.toml", "package.json", "eslint.config.js", "README.md",
         "docs/SEGURANCA.md", ".gitignore", "tests/e2e/_servidor.mjs", "tests/unit/*.mjs"];
     const verificados = [];
     for (const padrao of padroes) {

@@ -43,11 +43,11 @@ Para adicionar uma foto à galeria, coloque o arquivo WebP em [public/assets/IMG
 
 Para os testes de navegador, instale o Chromium com `npx playwright-core install chromium` ou defina `CHROMIUM_PATH` com o caminho do executável do Chrome instalado. Os testes interceptam a navegação da triagem para validar o link sem enviar mensagens.
 
-## Publicar na Vercel
+## Publicar no Netlify
 
-1. Importe o repositório do GitHub na Vercel, selecione o preset **Astro** e use a raiz do projeto.
-2. Publique com a configuração de [vercel.json](vercel.json), que define o comando `npm run build`, a saída `dist` e os cabeçalhos de segurança. Não há variáveis de ambiente obrigatórias.
-3. Execute `npm run verify:prod -- https://seu-site.vercel.app` com a URL publicada. Depois, confira em um celular se o botão direto e a triagem abrem a conversa certa.
+1. Use o projeto existente no Netlify, conectado ao repositório do GitHub. Confirme que a branch de produção é a `main` e que a pasta base é a raiz do repositório.
+2. O [netlify.toml](netlify.toml) define Node.js 24, o comando `npm run build`, a pasta de publicação `dist` e os cabeçalhos de segurança. Nenhum segredo ou arquivo `.env` é necessário.
+3. Após o deploy da `main`, execute `npm run verify:prod -- https://seu-site.netlify.app` com a URL publicada. Depois, confira em um celular se o botão direto e a triagem abrem a conversa certa.
 
 Os detalhes sobre o tratamento das respostas e os cabeçalhos estão no [guia de segurança](docs/SEGURANCA.md).
 
