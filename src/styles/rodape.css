@@ -1,0 +1,179 @@
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+    padding: 65px 0 0;
+
+    background: #1f1f1f;
+
+    color: var(--branco);
+}
+
+.footer-content {
+    display: grid;
+
+    /* minmax(0, …) permite que as colunas encolham sem estourar a tela */
+    grid-template-columns:
+        minmax(0, 1.5fr)
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        minmax(0, 1fr)
+        minmax(0, 1.4fr);
+
+    gap: 35px;
+
+    align-items: start;
+}
+
+
+/* =========================
+   IDENTIDADE
+========================= */
+
+.footer-brand img {
+    width: 170px;
+    height: auto;
+
+    margin-bottom: 20px;
+
+    /* o arquivo do logo tem fundo branco: cantos arredondados o tornam um "selo" no rodapé escuro */
+    border-radius: 8px;
+}
+
+.footer-brand p {
+    max-width: 280px;
+
+    color: #a9a9a9;
+
+    line-height: 1.7;
+
+    font-size: 15px;
+}
+
+
+/* =========================
+   TÍTULOS
+========================= */
+
+.footer h3 {
+    margin-bottom: 22px;
+
+    color: var(--dourado);
+
+    font-size: 18px;
+
+    font-weight: 600;
+}
+
+
+/* =========================
+   LINKS
+========================= */
+
+.footer-links a {
+    display: block;
+
+    margin-bottom: 13px;
+
+    color: #bdbdbd;
+
+    text-decoration: none;
+
+    font-size: 15px;
+
+    transition: var(--transicao);
+}
+
+.footer-links a:hover {
+    color: var(--dourado);
+}
+
+
+/* =========================
+   TEXTOS
+========================= */
+
+.footer-links p {
+    margin-bottom: 12px;
+
+    color: #bdbdbd;
+
+    font-size: 15px;
+}
+
+
+/* =========================
+   CONTATOS
+========================= */
+
+.footer-contact a {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    overflow-wrap: anywhere;
+
+    margin-bottom: 15px;
+
+    color: #bdbdbd;
+
+    text-decoration: none;
+
+    font-size: 15px;
+
+    line-height: 1.5;
+
+    transition: var(--transicao);
+}
+
+.footer-contact a:hover {
+    color: var(--dourado);
+}
+
+.footer-contact .icone {
+    width: 20px;
+
+    margin-top: 4px;
+
+    color: var(--dourado);
+
+    font-size: 17px;
+}
+
+
+/* =========================
+   COPYRIGHT
+========================= */
+
+.footer-bottom {
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    width: 100%;
+
+    margin-top: 55px;
+
+    padding: 22px 0;
+
+    border-top:
+        1px solid
+        rgba(255, 255, 255, 0.12);
+
+    text-align: center;
+}
+
+.footer-bottom .copyright {
+    margin: 0;
+
+    color: #777777;
+
+    font-size: 13px;
+
+    text-align: center;
+}

@@ -1,0 +1,19 @@
+---
+import { servicos } from "../content/servicos.ts";
+---
+<section id="servicos">
+
+    <div class="container">
+
+        <h2>Nossos Serviços</h2>
+
+        <div class="cards">
+            {servicos.map(({ nome, descricao }) => (
+                <div class="card"><h3>{nome}</h3><p>{descricao}</p></div>
+            ))}
+
+        </div>
+
+    </div>
+
+</section>

@@ -1,0 +1,404 @@
+/* =========================
+   BOTÃO FLUTUANTE TRIAGEM
+========================= */
+
+.triagem-btn {
+    position: fixed;
+
+    right: 25px;
+    bottom: 25px;
+
+    z-index: 1001;
+
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: var(--dourado);
+
+    color: #ffffff;
+
+    cursor: pointer;
+
+    font-size: 26px;
+
+    box-shadow:
+        0 5px 20px
+        rgba(0, 0, 0, 0.25);
+
+    transition: var(--transicao);
+}
+
+.triagem-btn:hover {
+    background: var(--dourado-hover);
+
+    transform: scale(1.08);
+}
+
+.triagem-btn .icone {
+    position: absolute;
+
+    transition:
+        opacity .25s ease,
+        transform .25s ease;
+}
+
+#triagemIconFechar {
+    opacity: 0;
+    transform: rotate(-90deg) scale(.6);
+}
+
+.triagem-btn.aberto #triagemIconAbrir {
+    opacity: 0;
+    transform: rotate(90deg) scale(.6);
+}
+
+.triagem-btn.aberto #triagemIconFechar {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+}
+
+
+/* =========================
+   PAINEL DE TRIAGEM
+========================= */
+
+.triagem-painel {
+    position: fixed;
+
+    right: 25px;
+    bottom: 95px;
+
+    z-index: 1000;
+
+    width: 360px;
+    max-width: calc(100vw - 40px);
+
+    height: 500px;
+    max-height: calc(100vh - 140px);
+    max-height: calc(100dvh - 140px);
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--branco);
+
+    border-radius: 16px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 20px 55px
+        rgba(0, 0, 0, 0.25);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px) scale(.97);
+
+    transform-origin: bottom right;
+
+    transition:
+        opacity .3s ease,
+        transform .3s ease,
+        visibility .3s ease;
+}
+
+.triagem-painel.mostrar {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.triagem-header {
+    padding: 18px 20px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    background:
+        linear-gradient(
+            135deg,
+            #222222,
+            #111111
+        );
+
+    color: var(--branco);
+}
+
+.triagem-encerrar {
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 7px 12px;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 20px;
+
+    background: transparent;
+
+    color: #cccccc;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--transicao);
+}
+
+.triagem-encerrar:hover {
+    border-color: var(--dourado);
+
+    color: var(--dourado);
+}
+
+.triagem-header-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.triagem-header-info strong {
+    font-size: 16px;
+}
+
+.triagem-header-info span {
+    margin-top: 3px;
+
+    color: var(--dourado);
+
+    font-size: 12.5px;
+}
+
+.triagem-corpo {
+    flex: 1;
+
+    padding: 18px;
+
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    background: var(--fundo);
+}
+
+.triagem-msg {
+    max-width: 82%;
+
+    overflow-wrap: anywhere;
+
+    padding: 10px 14px;
+
+    border-radius: 14px;
+
+    font-size: 14px;
+
+    line-height: 1.5;
+
+    animation: triagemEntrada .25s ease;
+}
+
+.triagem-msg.bot {
+    align-self: flex-start;
+
+    background: var(--branco);
+
+    color: var(--grafite);
+
+    border: 1px solid #e7e7e3;
+
+    border-bottom-left-radius: 4px;
+}
+
+.triagem-msg.usuario {
+    align-self: flex-end;
+
+    background: var(--dourado);
+
+    color: var(--preto);
+
+    border-bottom-right-radius: 4px;
+}
+
+.triagem-msg.resumo {
+    align-self: stretch;
+
+    max-width: 100%;
+
+    background: var(--branco);
+
+    border: 1px solid var(--dourado);
+}
+
+.triagem-msg.resumo ul {
+    margin-top: 8px;
+
+    padding-left: 18px;
+}
+
+.triagem-msg.resumo li {
+    margin-bottom: 4px;
+}
+
+.triagem-rodape {
+    padding: 14px 16px;
+
+    background: var(--branco);
+
+    border-top: 1px solid #e7e7e3;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.triagem-opcoes {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 8px;
+}
+
+.triagem-opcao {
+    padding: 9px 16px;
+
+    border: 1px solid var(--dourado);
+    border-radius: 20px;
+
+    background: var(--branco);
+
+    color: var(--dourado-hover);
+
+    font-size: 13.5px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--transicao);
+}
+
+.triagem-opcao:hover {
+    background: var(--dourado);
+
+    color: var(--branco);
+}
+
+.triagem-input-linha {
+    display: flex;
+
+    gap: 8px;
+}
+
+.triagem-input-linha input {
+    flex: 1;
+
+    padding: 11px 14px;
+
+    border: 1px solid #d8d8d3;
+    border-radius: 20px;
+
+    font-size: 14px;
+
+    outline: none;
+
+    transition: var(--transicao);
+}
+
+.triagem-input-linha input:focus {
+    border-color: var(--dourado);
+}
+
+.triagem-input-linha button {
+    width: 42px;
+    height: 42px;
+
+    flex-shrink: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background: var(--grafite);
+
+    color: var(--branco);
+
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 15px;
+
+    transition: var(--transicao);
+}
+
+.triagem-input-linha button:hover {
+    background: var(--dourado);
+}
+
+.triagem-acoes-finais {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.triagem-acoes-finais button {
+    padding: 11px;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    transition: var(--transicao);
+}
+
+.triagem-btn-whatsapp {
+    background: #25d366;
+    color: #ffffff;
+}
+
+.triagem-btn-whatsapp:hover {
+    background: #1fb655;
+}
+
+
+@keyframes triagemEntrada {
+
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}

@@ -1,0 +1,29 @@
+---
+import Site from "../layouts/Site.astro";
+import { site } from "../content/site.ts";
+import Cabecalho from "../components/Cabecalho.astro";
+import Inicio from "../components/Inicio.astro";
+import Servicos from "../components/Servicos.astro";
+import Sobre from "../components/Sobre.astro";
+import Portfolio from "../components/Portfolio.astro";
+import Contato from "../components/Contato.astro";
+import Rodape from "../components/Rodape.astro";
+import Triagem from "../components/Triagem.astro";
+---
+<Site title={site.nome + " | Gesso e Drywall em " + site.regiao}
+    description={"Forros, sancas, drywall e acabamentos de gesso em " + site.regiao + ". Peça seu orçamento pelo WhatsApp."}>
+    <Cabecalho />
+    <main>
+        <Inicio />
+        <Servicos />
+        <Sobre />
+        <Portfolio />
+        <Contato />
+    </main>
+    <Rodape />
+    <Triagem />
+</Site>
+
+<script>
+    import "../client/site.ts";
+</script>

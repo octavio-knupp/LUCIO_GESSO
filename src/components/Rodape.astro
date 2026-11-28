@@ -1,0 +1,135 @@
+---
+import { site } from "../content/site.ts";
+---
+<footer class="footer">
+
+    <div class="container footer-content">
+
+        <!-- IDENTIDADE -->
+
+        <div class="footer-brand">
+
+            <img src="/assets/IMG/logo.webp" alt="Logo Lucio Gesso" width="170" height="113" loading="lazy">
+
+            <p>
+
+                Há mais de 25 anos transformando ambientes
+                com qualidade, experiência e acabamento impecável.
+
+            </p>
+
+        </div>
+
+        <!-- INSTITUCIONAL -->
+
+        <div class="footer-links">
+
+            <h3>
+                Institucional
+            </h3>
+
+            <a href="#inicio">
+                Início
+            </a>
+
+            <a href="#servicos">
+                Serviços
+            </a>
+
+            <a href="#sobre">
+                Quem Somos
+            </a>
+
+            <a href="#portfolio">
+                Conheça Nosso Trabalho
+            </a>
+
+        </div>
+
+        <!-- ONDE ATENDEMOS -->
+
+        <div class="footer-links">
+
+            <h3>
+                Onde Atendemos
+            </h3>
+
+            <p>
+                {site.regiao}
+            </p>
+
+            <p>
+                E
+            </p>
+
+            <p>
+                Regiões Metropolitanas
+            </p>
+
+        </div>
+
+        <!-- HORÁRIOS -->
+
+        <div class="footer-links">
+
+            <h3>
+                Horários de Atendimento
+            </h3>
+
+            <p>
+                Segunda a sexta
+            </p>
+
+            <p>
+                8h às 17h
+            </p>
+
+        </div>
+
+        <!-- CONTATOS -->
+
+        <div class="footer-contact">
+
+            <h3>
+                Nossos Contatos
+            </h3>
+
+            <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer">
+
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#whatsapp"></use></svg>
+
+                WhatsApp
+
+            </a>
+
+            <a href={site.instagram} target="_blank" rel="noopener noreferrer">
+
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#instagram"></use></svg>
+
+                Instagram
+
+            </a>
+
+            <a href={"mailto:" + site.emailPrivacidade}>
+
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#envelope"></use></svg>
+
+                {site.emailPrivacidade}
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- RODAPÉ INFERIOR -->
+
+    <div class="footer-bottom">
+
+        <p class="copyright">
+            <a href="/privacidade.html">Política de Privacidade</a>
+        </p>
+
+    </div>
+
+</footer>

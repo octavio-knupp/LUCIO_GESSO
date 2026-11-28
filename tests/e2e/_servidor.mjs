@@ -1,26 +1,22 @@
-/* Servidor local de teste: serve public/ com OS MESMOS cabeçalhos do netlify.toml.
-   Não há API: qualquer rota inexistente (inclusive /api/*) responde 404, como no Netlify. */
+/* Serve o build com os cabecalhos globais da Vercel. */
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PUBLIC = path.join(RAIZ, "public");
+const DIST = path.join(RAIZ, "dist");
 const TIPOS = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
     ".mjs": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png" };
 
-/* Lê os cabeçalhos globais ("/*") do netlify.toml, sem dependência de parser TOML */
-async function cabecalhosDoToml() {
-    const toml = await fs.readFile(path.join(RAIZ, "netlify.toml"), "utf8");
-    const bloco = toml.split("[[headers]]").find((b) => /for\s*=\s*"\/\*"/.test(b));
-    const h = {};
-    for (const m of bloco.matchAll(/^\s*([A-Za-z-]+)\s*=\s*"(.*)"\s*$/gm)) if (m[1] !== "for") h[m[1]] = m[2];
-    return h;
+async function lerCabecalhos() {
+    const { headers } = JSON.parse(await fs.readFile(path.join(RAIZ, "vercel.json"), "utf8"));
+    const globais = headers.find(({ source }) => source === "/(.*)").headers;
+    return Object.fromEntries(globais.map(({ key, value }) => [key, value]));
 }
 
 export async function iniciarServidor() {
-    const cabecalhos = await cabecalhosDoToml();
+    const cabecalhos = await lerCabecalhos();
     const requisicoes = [];
 
     const servidor = http.createServer(async (req, res) => {
@@ -29,8 +25,8 @@ export async function iniciarServidor() {
         try {
             let rel = decodeURIComponent(url.pathname);
             if (rel.endsWith("/")) rel += "index.html";
-            const arquivo = path.join(PUBLIC, path.normalize(rel));
-            if (!arquivo.startsWith(PUBLIC) || req.method !== "GET") { res.writeHead(404); return res.end(); }
+            const arquivo = path.join(DIST, path.normalize(rel));
+            if (!arquivo.startsWith(DIST + path.sep) || req.method !== "GET") { res.writeHead(404); return res.end(); }
             const dados = await fs.readFile(arquivo);
             res.writeHead(200, { ...cabecalhos, "Content-Type": TIPOS[path.extname(arquivo)] || "application/octet-stream" });
             res.end(dados);

@@ -2,7 +2,7 @@
 /* ==========================================================
    Verificação pós-publicação (somente leitura: só faz requisições GET)
 
-   Uso:  npm run verify:prod -- https://seu-site.netlify.app
+   Uso:  npm run verify:prod -- https://seu-site.vercel.app
 
    O que confere, na resposta REAL do site publicado:
    1. cabeçalhos de segurança (CSP restrita ao próprio site, nosniff, etc.);
@@ -15,7 +15,8 @@
 
 import { pathToFileURL } from "node:url";
 
-const WHATSAPP_NUMERO = "5541984501527";
+import { site } from "../src/content/site.ts";
+const WHATSAPP_NUMERO = site.whatsapp;
 
 const EXIGIDOS = [
     ["content-security-policy", /default-src 'self'/, "CSP: padrão só o próprio site"],
@@ -31,7 +32,7 @@ const EXIGIDOS = [
     ["strict-transport-security", /max-age=\d{6,}/, "HSTS"]
 ];
 
-const ARQUIVOS_INTERNOS = ["/package.json", "/netlify.toml", "/.env", "/tests/unit/validacao.test.mjs", "/scripts/verificar-publicacao.mjs", "/docs/SEGURANCA.md", "/eslint.config.js"];
+const ARQUIVOS_INTERNOS = ["/package.json", "/vercel.json", "/.env", "/tests/unit/validacao.test.mjs", "/scripts/verificar-publicacao.mjs", "/docs/SEGURANCA.md", "/eslint.config.js"];
 
 export async function verificar(base) {
 
@@ -69,16 +70,16 @@ export async function verificar(base) {
     const api = await fetch(origem + "/api/", { redirect: "manual" });
     marcar(api.status === 404, `Não há API publicada (/api/ → HTTP ${api.status})`);
 
-    /* 6. Recursos principais carregam */
-    for (const caminho of ["/CSS/lucio_gesso.css", "/JS/lucio_gesso.js", "/JS/triagem-validacao.mjs", "/JS/triagem-whatsapp.mjs", "/assets/icons.svg", "/assets/IMG/logo.webp", "/assets/IMG/8.webp", "/privacidade.html"]) {
-        const r = await fetch(origem + caminho);
+    /* 6. Verifica os arquivos gerados pelo Astro a partir dos links no HTML. */
+    const scripts = [...html.matchAll(/<script[^>]+src="([^"]+)"/gi)].map((m) => m[1]);
+    const estilos = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"/gi)].map((m) => m[1]);
+    marcar(scripts.length > 0 && estilos.length > 0, "HTML referencia os scripts e estilos do build");
+    for (const caminho of new Set([...scripts, ...estilos, "/assets/icons.svg", "/assets/IMG/logo.webp", "/assets/IMG/8.webp", "/privacidade.html"])) {
+        const r = await fetch(new URL(caminho, origem));
         marcar(r.ok, `Carrega ${caminho} (HTTP ${r.status})`);
-    }
-
-    /* Módulos .mjs só funcionam se o servidor os entregar com tipo MIME de JavaScript */
-    for (const caminho of ["/JS/lucio_gesso.js", "/JS/triagem-validacao.mjs", "/JS/triagem-whatsapp.mjs"]) {
-        const r = await fetch(origem + caminho);
-        marcar(/javascript/i.test(r.headers.get("content-type") || ""), `${caminho} servido como JavaScript (${r.headers.get("content-type")})`);
+        if (scripts.includes(caminho)) {
+            marcar(/javascript/i.test(r.headers.get("content-type") || ""), `${caminho} servido como JavaScript`);
+        }
     }
 
     return resultados;
@@ -89,7 +90,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     const alvo = process.argv[2];
 
     if (!alvo) {
-        console.error("Uso: npm run verify:prod -- https://seu-site.netlify.app");
+        console.error("Uso: npm run verify:prod -- https://seu-site.vercel.app");
         process.exit(2);
     }
 

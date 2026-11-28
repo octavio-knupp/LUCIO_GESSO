@@ -1,0 +1,50 @@
+<button type="button" class="triagem-btn" id="triagemBtn" hidden aria-label="Iniciar atendimento" aria-expanded="false"
+        aria-controls="triagemPainel" aria-haspopup="dialog">
+
+        <svg class="icone" id="triagemIconAbrir" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#comment-dots"></use></svg>
+        <svg class="icone" id="triagemIconFechar" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#xmark"></use></svg>
+
+    </button>
+
+    <!-- ================= PAINEL DE TRIAGEM ================= -->
+
+    <div class="triagem-painel" id="triagemPainel" role="dialog" aria-modal="false" aria-labelledby="triagemTitulo">
+
+        <div class="triagem-header">
+
+            <div class="triagem-header-info">
+                <strong id="triagemTitulo">Lucio Gesso</strong>
+                <span>Atendimento rápido</span>
+            </div>
+
+            <button type="button" class="triagem-encerrar" id="triagemEncerrar" title="Encerrar atendimento" aria-label="Encerrar atendimento">
+
+                <svg class="icone" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#xmark"></use></svg>
+                Encerrar
+
+            </button>
+
+        </div>
+
+        <p class="triagem-privacidade" id="triagemPrivacidade">
+            Usamos seu nome, telefone e local do serviço só para montar a mensagem de orçamento.
+            Nada é enviado até você tocar em &ldquo;Enviar no WhatsApp&rdquo;: a conversa abre no seu
+            WhatsApp e é você quem confirma o envio.
+            <a href="/privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
+        </p>
+
+        <div class="triagem-corpo" id="triagemCorpo" role="log" aria-live="polite" aria-relevant="additions"
+            aria-label="Conversa de atendimento">
+            <!-- As mensagens e perguntas são inseridas aqui via JS -->
+        </div>
+
+        <div class="triagem-rodape" id="triagemRodape">
+            <!-- Input de texto ou botões de opção aparecem aqui via JS -->
+        </div>
+
+    </div>
+
+<script>
+    import { initTriagem } from "../client/triagem.ts";
+    initTriagem();
+</script>
