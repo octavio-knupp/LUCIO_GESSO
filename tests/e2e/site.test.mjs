@@ -222,6 +222,46 @@ test("menu mobile abre/fecha com aria-expanded; sem rolagem horizontal em 390px 
     await ctx.close();
 });
 
+test("menu mobile rola direto para a seção escolhida a partir do meio da página", async () => {
+    const { pg, ctx } = await abrir({ largura: 390, altura: 844, reducedMotion: "no-preference" });
+    try {
+        await pg.locator("#sobre").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+        const toggle = pg.locator("#menuToggle");
+        await toggle.click();
+        const link = pg.locator('#menuPrincipal a[href="#portfolio"]');
+        const janela = await link.evaluate(el => {
+            const destino = document.getElementById("portfolio");
+            const margem = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+            const final = Math.min(scrollY + destino.getBoundingClientRect().top - margem,
+                document.documentElement.scrollHeight - innerHeight);
+            const inicio = scrollY;
+            const posicoes = [];
+            const gravar = () => posicoes.push(scrollY);
+            window.addEventListener("scroll", gravar);
+            el.click();
+            return new Promise(resolve => {
+                function conferir() {
+                    if (Math.abs(scrollY - final) > 2) {
+                        requestAnimationFrame(conferir);
+                        return;
+                    }
+                    window.removeEventListener("scroll", gravar);
+                    resolve({ inicio, final, posicoes, foco: document.activeElement.id });
+                }
+                requestAnimationFrame(conferir);
+            });
+        });
+        assert.ok(janela.final > janela.inicio);
+        assert.ok(janela.posicoes.length > 0);
+        assert.ok(janela.posicoes.every(posicao => posicao >= janela.inicio - 2));
+        assert.equal(janela.foco, "portfolio");
+        assert.equal(new URL(pg.url()).hash, "#portfolio");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    } finally {
+        await ctx.close();
+    }
+});
+
 test("carrossel: avança pelas setas; imagens WebP carregadas", async () => {
     const { pg, ctx } = await abrir();
     await pg.locator("#portfolio").scrollIntoViewIfNeeded();

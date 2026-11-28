@@ -146,9 +146,25 @@ function initMobileMenu() {
         menu.classList.contains("aberto") ? fechar() : abrir();
     });
 
-    /* Fecha ao escolher um link */
     menu.addEventListener("click", (event) => {
-        if (event.target instanceof Element && event.target.closest("a")) fechar();
+        const link = event.target instanceof Element ? event.target.closest("a") : null;
+        if (!link || !menu.classList.contains("aberto")) return;
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+            event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        const ancora = link.getAttribute("href");
+        const destino = ancora?.startsWith("#") ? document.getElementById(ancora.slice(1)) : null;
+        if (!destino || !ancora) {
+            fechar();
+            return;
+        }
+
+        event.preventDefault();
+        fechar();
+        if (location.hash !== ancora) history.pushState(null, "", ancora);
+        destino.tabIndex = -1;
+        destino.focus({ preventScroll: true });
+        destino.scrollIntoView({ block: "start" });
     });
 
     /* Esc fecha e devolve o foco ao botão */
